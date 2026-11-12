@@ -1,0 +1,32 @@
+import type { DatosIngreso, RepositorioIngresos, ResultadoIngreso } from "./dominio";
+
+export async function registrarUbicacionCasoUso(nombre: string, tipo: string, repo: RepositorioIngresos): Promise<ResultadoIngreso> {
+  nombre = nombre.trim();
+  if (!nombre || nombre.length > 150 || !["store", "warehouse"].includes(tipo)) return { ok: false, mensaje: "Indica un nombre y tipo de ubicación válidos." };
+  try { return await repo.transaccion(async (tx) => {
+    if (await tx.existeUbicacion(nombre)) return { ok: false, mensaje: "Ya existe una ubicación con ese nombre." };
+    await tx.crearUbicacion(nombre, tipo);
+    return { ok: true, mensaje: "Ubicación registrada correctamente." };
+  }); } catch { return { ok: false, mensaje: "No se pudo registrar la ubicación." }; }
+}
+
+export async function registrarIngresoCasoUso(usuario: string, datos: DatosIngreso, repo: RepositorioIngresos): Promise<ResultadoIngreso> {
+  const valor = (campo: string) => (datos[campo] ?? "").trim();
+  const modo = valor("mode"), cantidad = valor("quantity_base"), costo = valor("unit_cost_base");
+  const numero = /^(?:0|[1-9]\d{0,13})(?:\.\d{1,4})?$/;
+  if (!["nuevo", "existente"].includes(modo) || !numero.test(cantidad) || Number(cantidad) <= 0 || !numero.test(costo)) return { ok: false, mensaje: "Indica una cantidad positiva y un costo válido, con hasta cuatro decimales." };
+  if (["warehouse_price", "public_price", "wholesale_price"].some((campo) => valor(campo) && !numero.test(valor(campo)))) return { ok: false, mensaje: "Indica precios válidos." };
+  if (!/^\d+$/.test(valor("location_id"))) return { ok: false, mensaje: "Selecciona una ubicación existente." };
+  if (modo === "nuevo" && ["name", "commercial_code", "family", "product_group", "subgroup", "base_unit"].some((c) => !valor(c) || valor(c).length > 150)) return { ok: false, mensaje: "Completa el producto, código, familia, grupo, subgrupo y unidad base." };
+  if (modo === "existente" && !/^\d+$/.test(valor("product_id"))) return { ok: false, mensaje: "Selecciona un producto." };
+  try { return await repo.transaccion(async (tx) => {
+    if (!await tx.ubicacionActiva(valor("location_id"))) throw new Error("Ubicación no disponible");
+    const producto = modo === "nuevo" ? await tx.crearProducto(datos) : valor("product_id");
+    if (modo === "existente" && !await tx.productoActivo(producto)) throw new Error("Producto no disponible");
+    for (const [campo, tipo] of [["warehouse_price", "warehouse"], ["public_price", "public"], ["wholesale_price", "wholesale"]] as const) {
+      if (valor(campo)) await tx.actualizarPrecio(producto, tipo, valor(campo));
+    }
+    await tx.registrarEntrada(usuario, producto, datos);
+    return { ok: true, mensaje: "Ingreso registrado correctamente." };
+  }); } catch { return { ok: false, mensaje: "No se pudo registrar el ingreso. Verifica los datos e inténtalo nuevamente." }; }
+}
