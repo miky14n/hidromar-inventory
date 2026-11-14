@@ -6,17 +6,17 @@ import { useVenta } from "@/lib/ventas/contexto";
 export default function DatosVenta() {
   const { tienda, setTienda, tipo, setTipo, lineas, setLineas, setClave, setAviso, tiendas, puedePrecioMayorista, productos, existencias, precios } = useVenta();
   return (
-    <section className="mb-5 rounded-[14px] border border-[#e4ecef] bg-white p-7 shadow-[0_3px_12px_#183a4910] max-[760px]:p-5 [&_p]:text-xs">
+    <section className="mb-5 rounded-2xl border border-[#dce6f0] bg-hidro-superficie p-7 shadow-[0_8px_28px_#173c6810] max-[760px]:p-5 [&_p]:text-xs">
       <div>
-        <div className="mb-[22px] flex items-center gap-3.5 [&_h2]:m-0 [&_h2]:text-base [&_h2]:font-bold [&_p]:m-0 [&_p]:text-xs [&_p]:text-[#687b92]">
-          <div className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-[#e2f0ff] text-xs font-bold text-[#0759bd]">01</div>
+        <div className="mb-[22px] flex items-center gap-3.5 [&_h2]:m-0 [&_h2]:text-lg [&_h2]:font-bold [&_p]:m-0 [&_p]:text-xs [&_p]:text-[#526b85]">
+          <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[#ffeaed] text-sm font-bold text-hidro-rojo">01</div>
           <div>
             <h2>Tienda y productos</h2>
             <p>Solo se muestran productos disponibles con precio vigente.</p>
           </div>
         </div>
         <div className="grid grid-cols-2 gap-x-5 gap-y-[19px] max-[760px]:grid-cols-1">
-          <label className="flex flex-col gap-2 text-xs font-bold text-[#405977] [&_select]:h-[45px] [&_select]:w-full [&_select]:min-w-0 [&_select]:rounded-lg [&_select]:border [&_select]:border-[#dce7f2] [&_select]:bg-white [&_select]:px-3 [&_select]:text-xs [&_select]:text-[#304d6b] [&_select:focus]:outline-2 [&_select:focus]:outline-offset-2 [&_select:focus]:outline-[#0759bd]">
+          <label className="flex flex-col gap-2 text-sm font-semibold text-[#294968] [&_select]:h-12 [&_select]:w-full [&_select]:min-w-0 [&_select]:rounded-xl [&_select]:border [&_select]:border-[#bfcfdf] [&_select]:bg-white [&_select]:px-3 [&_select]:text-base [&_select]:text-hidro-texto [&_select:focus]:outline-2 [&_select:focus]:outline-offset-2 [&_select:focus]:outline-hidro-azul">
             <span>Tienda</span>
             <select
               value={tienda}
@@ -34,7 +34,7 @@ export default function DatosVenta() {
               ))}
             </select>
           </label>
-          <label className="flex flex-col gap-2 text-xs font-bold text-[#405977] [&_select]:h-[45px] [&_select]:w-full [&_select]:min-w-0 [&_select]:rounded-lg [&_select]:border [&_select]:border-[#dce7f2] [&_select]:bg-white [&_select]:px-3 [&_select]:text-xs [&_select]:text-[#304d6b] [&_select:focus]:outline-2 [&_select:focus]:outline-offset-2 [&_select:focus]:outline-[#0759bd]">
+          <label className="flex flex-col gap-2 text-sm font-semibold text-[#294968] [&_select]:h-12 [&_select]:w-full [&_select]:min-w-0 [&_select]:rounded-xl [&_select]:border [&_select]:border-[#bfcfdf] [&_select]:bg-white [&_select]:px-3 [&_select]:text-base [&_select]:text-hidro-texto [&_select:focus]:outline-2 [&_select:focus]:outline-offset-2 [&_select:focus]:outline-hidro-azul">
             <span>Tipo de precio</span>
             <select
               value={tipo}

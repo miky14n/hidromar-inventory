@@ -8,8 +8,8 @@ export default function MovimientosCaja() {
   const { tienda } = useCaja();
   if (!tienda?.sesionId) return null;
   return (
-    <section className="mb-5 mt-6 rounded-xl border border-[#e4ecef] bg-white p-[25px] shadow-[0_3px_12px_#183a4910] max-[760px]:p-[21px] [&_p]:text-xs">
-      <div className="mb-5 flex items-end justify-between gap-4 max-[760px]:items-start [&_h2]:mb-1 [&_h2]:mt-1.5 [&_h2]:text-[18px] [&_h2]:font-bold max-[760px]:[&_h2]:text-base [&_p]:text-xs [&_p]:text-[#687b92]">
+    <section className="mb-5 mt-6 rounded-2xl border border-[#dce6f0] bg-hidro-superficie p-[25px] shadow-[0_8px_28px_#173c6810] max-[760px]:p-[21px] [&_p]:text-xs">
+      <div className="mb-5 flex items-end justify-between gap-4 max-[760px]:items-start [&_h2]:mb-1 [&_h2]:mt-1.5 [&_h2]:text-[18px] [&_h2]:font-bold max-[760px]:[&_h2]:text-lg [&_p]:text-xs [&_p]:text-[#526b85]">
         <div>
           <span className="text-[9px] font-bold tracking-[.13em] text-[#8095ad]">MOVIMIENTOS</span>
           <h2>Tu caja abierta</h2>
