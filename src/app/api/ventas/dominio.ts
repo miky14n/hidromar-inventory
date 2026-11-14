@@ -19,3 +19,10 @@ export interface TransaccionVenta {
 export interface RepositorioVenta {
   transaccion<T>(operacion: (tx: TransaccionVenta) => Promise<T>): Promise<T>;
 }
+
+export type RegistroHistorialVenta = {
+  id: string; fecha: string; tienda: string; vendedor: string; estado: string; total: string;
+  pagos: { metodo: string; monto: string }[];
+  productos: { nombre: string; codigo: string; cantidad: string; precio: string; subtotal: string }[];
+};
+export interface RepositorioHistorialVentas { listar(pagina: number): Promise<{ ventas: RegistroHistorialVenta[]; hayMas: boolean }> }

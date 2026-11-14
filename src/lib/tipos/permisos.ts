@@ -7,5 +7,5 @@ export type Permiso =
   | "ventas:registrar" | "caja:operar" | "caja:gestionar"
   | "traspasos:operar" | "operaciones:anular" | "anulaciones:solicitar"
   | "gastos:gestionar" | "reportes:financieros" | "usuarios:crear" | "usuarios:gestionar"
-  | "sistema:diagnostico";
+  | "facturas:gestionar" | "facturas:avisos" | "sistema:diagnostico";
 

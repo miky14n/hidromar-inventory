@@ -30,3 +30,8 @@ export async function registrarVentaCasoUso(actor: Actor, solicitud: SolicitudVe
     return { ok: false, mensaje: "No se pudo registrar la venta. Comprueba los precios y las existencias e inténtalo de nuevo." };
   }
 }
+
+export async function consultarHistorialVentas(repositorio: import("./dominio").RepositorioHistorialVentas, pagina: number) {
+  if (!Number.isSafeInteger(pagina) || pagina < 1 || pagina > 10000) return { ok: false as const, mensaje: "Página inválida." };
+  return { ok: true as const, ...await repositorio.listar(pagina) };
+}

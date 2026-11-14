@@ -1,5 +1,5 @@
 import "server-only";
-import { getPool } from "@/app/api/_lib/db";
+import { getDb, getPool } from "@/app/api/_lib/db";
 import type { RepositorioVenta, TransaccionVenta } from "./dominio";
 
 export const repositorioVentaNeon: RepositorioVenta = {
@@ -42,5 +42,32 @@ export const repositorioVentaNeon: RepositorioVenta = {
       return resultado;
     } catch (error) { if (client) await client.query("ROLLBACK"); throw error; }
     finally { client?.release(); await pool.end(); }
+  },
+};
+
+export const repositorioHistorialVentasNeon: import("./dominio").RepositorioHistorialVentas = {
+  async listar(pagina) {
+    const sql = getDb();
+    const filas = await sql`SELECT s.operation_id::text AS id, s.sold_at::text AS fecha,
+      l.name AS tienda, COALESCE(NULLIF(nu.name, ''), 'Usuario #' || o.created_by::text) AS vendedor,
+      o.status AS estado, COALESCE(det.total, 0)::text AS total,
+      COALESCE(det.productos, '[]'::jsonb) AS productos, COALESCE(pag.pagos, '[]'::jsonb) AS pagos
+      FROM sale s JOIN operation o ON o.id=s.operation_id JOIN location l ON l.id=s.location_id
+      LEFT JOIN app_user au ON au.id=o.created_by LEFT JOIN neon_auth."user" nu ON nu.id::text=au.neon_auth_user_id
+      LEFT JOIN LATERAL (
+        SELECT round(COALESCE(sum(sl.quantity * sl.units_per_presentation_snapshot * sl.unit_price_base_snapshot - sl.discount_amount), 0), 2) AS total,
+          jsonb_agg(jsonb_build_object('nombre', p.name, 'codigo', COALESCE(p.commercial_code, ''),
+            'cantidad', (sl.quantity * sl.units_per_presentation_snapshot)::text,
+            'precio', sl.unit_price_base_snapshot::text,
+            'subtotal', round(sl.quantity * sl.units_per_presentation_snapshot * sl.unit_price_base_snapshot - sl.discount_amount, 2)::text) ORDER BY sl.id) AS productos
+        FROM sale_line sl JOIN product_presentation pr ON pr.id=sl.presentation_id JOIN product p ON p.id=pr.product_id
+        WHERE sl.sale_id=s.operation_id
+      ) det ON true
+      LEFT JOIN LATERAL (
+        SELECT jsonb_agg(jsonb_build_object('metodo', sp.payment_method, 'monto', sp.amount::text) ORDER BY sp.id) AS pagos
+        FROM sale_payment sp WHERE sp.sale_id=s.operation_id AND sp.status='confirmed'
+      ) pag ON true
+      ORDER BY s.sold_at DESC, s.operation_id DESC LIMIT 51 OFFSET ${(pagina - 1) * 50}`;
+    return { ventas: filas.slice(0, 50) as import("./dominio").RegistroHistorialVenta[], hayMas: filas.length > 50 };
   },
 };
