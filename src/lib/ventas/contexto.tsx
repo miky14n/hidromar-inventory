@@ -5,10 +5,10 @@ import type { Producto, Ubicacion, Existencia } from "@/lib/tipos/inventario";
 import type { PrecioVenta, LineaVenta } from "@/components/SelectorProducto";
 import { registrarVenta } from "@/lib/api/ventas";
 
-type Datos = { puedePrecioMayorista: boolean; productos: Producto[]; ubicaciones: Ubicacion[]; existencias: Existencia[]; precios: PrecioVenta[]; tiendasConCaja: string[] };
+type Datos = { puedePrecioMayorista: boolean; productos: Producto[]; ubicaciones: Ubicacion[]; existencias: Existencia[]; precios: PrecioVenta[]; tiendasConCaja: string[]; tiendaHabitualId: string | null };
 function useEstadoVenta(datos: Datos) {
   const router = useRouter();
-  const [tienda, setTienda] = useState("");
+  const [tienda, setTienda] = useState(datos.ubicaciones.some(u => u.id === datos.tiendaHabitualId && u.tipo === "store") ? datos.tiendaHabitualId! : "");
   const [tipo, setTipo] = useState<"public" | "wholesale">("public");
   const [lineas, setLineas] = useState<LineaVenta[]>([]);
   const [clave, setClave] = useState("");

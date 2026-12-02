@@ -1,7 +1,6 @@
 "use client";
 import { useDatos } from "@/lib/api/useDatos";
 import type { DatosIngresos } from "@/lib/tipos/respuestas";
-import Navegacion from "@/components/Navegacion";
 import FormularioUbicacion from "@/components/FormularioUbicacion";
 import RegistroMercaderia from "@/components/RegistroMercaderia";
 
@@ -9,17 +8,17 @@ export default function IngresosPage() {
   const { datos, error } = useDatos<DatosIngresos>("/api/ingresos");
   if (error) return <main className="m-auto max-w-[1100px] px-[6%] pb-8 pt-[42px] max-[760px]:px-5 max-[760px]:py-[30px] max-[420px]:px-3.5 max-[420px]:py-6" role="alert">{error}</main>;
   if (!datos) return <main className="m-auto max-w-[1100px] px-[6%] pb-8 pt-[42px] max-[760px]:px-5 max-[760px]:py-[30px] max-[420px]:px-3.5 max-[420px]:py-6" aria-live="polite">Cargando información…</main>;
-  const { permisos, productos, ubicaciones, codigoSugerido } = datos;
+  const { productos, ubicaciones, codigoSugerido } = datos;
   return (
     <div className="flex min-h-screen max-[760px]:flex-col">
-      <Navegacion actual="ingresos" permisos={permisos} />
-      <main className="min-w-0 flex-1">
-        <header className="flex h-[70px] items-center justify-between border-b border-[#dfe8f1] bg-white px-[6%] text-xs text-[#8898a1] [&_strong]:font-semibold [&_strong]:text-[#374f5d] max-[760px]:px-5 max-[420px]:h-[55px]">
+
+      <main className="min-w-0 flex-1 bg-[#f2f6fa]">
+        <header className="flex min-h-16 items-center justify-between border-b border-[#dce6f0] bg-white px-[6%] text-sm text-[#526b85] [&_strong]:font-bold [&_strong]:text-[#0759bd] max-[760px]:min-h-14 max-[760px]:px-5">
           <span>
             <span>Inventario <span className="px-2.5 text-[#c3d0d5]">/</span> </span>
             <strong>Ingreso de mercadería</strong>
           </span>
-          <span className="text-[10px] tracking-[.1em] text-[#99a9b0] max-[760px]:hidden">GESTIÓN DE INVENTARIO</span>
+          <span className="text-[11px] font-bold tracking-[.1em] text-[#586f89] max-[760px]:hidden">GESTIÓN DE INVENTARIO</span>
         </header>
         <div className="m-auto max-w-[1100px] px-[6%] pb-8 pt-[42px] max-[760px]:px-5 max-[760px]:py-[30px] max-[420px]:px-3.5 max-[420px]:py-6">
           <div className="mb-[26px] flex items-center justify-between gap-5 [&_h1]:mb-2 [&_h1]:mt-3 [&_h1]:text-[30px] [&_h1]:font-bold [&_h1]:tracking-[-.035em] [&_p]:text-sm [&_p]:leading-[1.55] [&_p]:text-[#687b92]">

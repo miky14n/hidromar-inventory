@@ -3,38 +3,21 @@ import { useExistencias } from "@/lib/inventario/contexto";
 
 export default function ResumenExistencias() {
   const { productos, sinExistencias, lugaresVisibles } = useExistencias();
-  return (
-    <section className="mb-6 grid grid-cols-[1.45fr_repeat(3,1fr)] overflow-hidden rounded-[14px] border border-[#e1eaf4] bg-white shadow-[0_8px_24px_#103d7410] max-[1000px]:grid-cols-3 max-[760px]:mb-5 max-[760px]:grid-cols-3" aria-label="Resumen de resultados">
-      <div className="relative min-h-[140px] overflow-hidden bg-[linear-gradient(135deg,#07265d_0%,#0955b4_100%)] p-6 text-white max-[1000px]:col-span-full max-[1000px]:min-h-[120px] max-[760px]:col-span-full max-[760px]:min-h-[116px] max-[760px]:p-[18px_20px] [&>strong]:block [&>strong]:text-[21px] [&>strong]:font-bold [&>strong]:leading-[1.18] max-[760px]:[&>strong]:text-[17px] [&>strong>span]:text-[#f3d33c] [&>small]:mt-2 [&>small]:block [&>small]:text-xs [&>small]:text-[#b3d1f7] max-[760px]:[&>small]:mt-[7px]">
-        <span className="mb-3 block text-[9px] font-bold tracking-[.14em] text-[#b3d4ff] max-[760px]:mb-2">RESUMEN DE EXISTENCIAS</span>
-        <strong>Tu inventario<br />de un vistazo<span>.</span></strong>
-        <small>Según los filtros seleccionados</small>
-        <span className="pointer-events-none absolute -bottom-6 -right-5 select-none text-[110px] text-white/5" aria-hidden="true">▦</span>
-      </div>
-      <div className="flex items-center gap-3.5 border-l border-[#e7eef6] p-[22px_18px] max-[1000px]:first-of-type:border-l-0 max-[760px]:first-of-type:border-l-0 max-[760px]:gap-2 max-[760px]:p-[15px_10px] max-[380px]:p-[13px_8px] [&>div]:min-w-0 [&>div>span]:block [&>div>span]:text-[11px] [&>div>span]:text-[#7b92ab] max-[760px]:[&>div>span]:min-h-[24px] max-[760px]:[&>div>span]:text-[10px] max-[380px]:[&>div>span]:text-[9px] [&>div>strong]:mt-1.5 [&>div>strong]:block [&>div>strong]:text-2xl [&>div>strong]:font-bold [&>div>strong]:leading-none [&>div>strong]:text-[#12396b] max-[760px]:[&>div>strong]:text-xl [&>div>small]:mt-1 [&>div>small]:block [&>div>small]:text-[10px] [&>div>small]:text-[#98a8ba] max-[760px]:[&>div>small]:text-[9px] max-[760px]:[&>div>small]:leading-[1.35]">
-        <span className="grid h-[42px] w-[42px] shrink-0 place-items-center rounded-[11px] bg-[#eaf3ff] text-lg text-[#0759bd] max-[760px]:h-8 max-[760px]:w-8 max-[760px]:rounded-lg max-[760px]:text-sm">▦</span>
-        <div>
-          <span>Productos mostrados</span>
-          <strong>{productos.length.toString().padStart(2, "0")}</strong>
-          <small>En los resultados</small>
-        </div>
-      </div>
-      <div className="flex items-center gap-3.5 border-l border-[#e7eef6] p-[22px_18px] max-[1000px]:first-of-type:border-l-0 max-[760px]:first-of-type:border-l-0 max-[760px]:gap-2 max-[760px]:p-[15px_10px] max-[380px]:p-[13px_8px] [&>div]:min-w-0 [&>div>span]:block [&>div>span]:text-[11px] [&>div>span]:text-[#7b92ab] max-[760px]:[&>div>span]:min-h-[24px] max-[760px]:[&>div>span]:text-[10px] max-[380px]:[&>div>span]:text-[9px] [&>div>strong]:mt-1.5 [&>div>strong]:block [&>div>strong]:text-2xl [&>div>strong]:font-bold [&>div>strong]:leading-none [&>div>strong]:text-[#12396b] max-[760px]:[&>div>strong]:text-xl [&>div>small]:mt-1 [&>div>small]:block [&>div>small]:text-[10px] [&>div>small]:text-[#98a8ba] max-[760px]:[&>div>small]:text-[9px] max-[760px]:[&>div>small]:leading-[1.35]">
-        <span className="grid h-[42px] w-[42px] shrink-0 place-items-center rounded-[11px] bg-[#fff8dc] text-lg text-[#a17a02] max-[760px]:h-8 max-[760px]:w-8 max-[760px]:rounded-lg max-[760px]:text-sm">⌂</span>
-        <div>
-          <span>Ubicaciones</span>
-          <strong>{lugaresVisibles.toString().padStart(2, "0")}</strong>
-          <small>Con registros visibles</small>
-        </div>
-      </div>
-      <div className="flex items-center gap-3.5 border-l border-[#e7eef6] p-[22px_18px] max-[1000px]:first-of-type:border-l-0 max-[760px]:first-of-type:border-l-0 max-[760px]:gap-2 max-[760px]:p-[15px_10px] max-[380px]:p-[13px_8px] [&>div]:min-w-0 [&>div>span]:block [&>div>span]:text-[11px] [&>div>span]:text-[#7b92ab] max-[760px]:[&>div>span]:min-h-[24px] max-[760px]:[&>div>span]:text-[10px] max-[380px]:[&>div>span]:text-[9px] [&>div>strong]:mt-1.5 [&>div>strong]:block [&>div>strong]:text-2xl [&>div>strong]:font-bold [&>div>strong]:leading-none [&>div>strong]:text-[#12396b] max-[760px]:[&>div>strong]:text-xl [&>div>small]:mt-1 [&>div>small]:block [&>div>small]:text-[10px] [&>div>small]:text-[#98a8ba] max-[760px]:[&>div>small]:text-[9px] max-[760px]:[&>div>small]:leading-[1.35]">
-        <span className="grid h-[42px] w-[42px] shrink-0 place-items-center rounded-[11px] bg-[#fff0f1] text-lg text-[#c63d4f] max-[760px]:h-8 max-[760px]:w-8 max-[760px]:rounded-lg max-[760px]:text-sm">○</span>
-        <div>
-          <span>Sin existencias</span>
-          <strong>{sinExistencias.toString().padStart(2, "0")}</strong>
-          <small>Productos con saldo cero</small>
-        </div>
-      </div>
-    </section>
-  );
+  const indicadores = [
+    { numero: "01", titulo: "Productos mostrados", valor: productos.length, detalle: "En los resultados" },
+    { numero: "02", titulo: "Ubicaciones", valor: lugaresVisibles, detalle: "Con registros visibles" },
+    { numero: "03", titulo: "Sin existencias", valor: sinExistencias, detalle: "Productos con saldo cero" },
+  ];
+  return <section className="mb-7 overflow-hidden rounded-[20px] bg-hidro-marino text-white shadow-[0_12px_30px_#103d7418]" aria-label="Resumen de resultados">
+    <div className="flex flex-wrap items-end justify-between gap-3 border-b border-white/15 px-6 py-5 max-[600px]:px-5">
+      <div><p className="text-xs font-bold tracking-[.12em] text-hidro-amarillo">INVENTARIO / RESUMEN</p><h2 className="mt-2 text-xl font-bold">Existencias de un vistazo</h2></div>
+      <p className="text-sm text-[#c4d7ed]">Según los filtros seleccionados</p>
+    </div>
+    <div className="grid grid-cols-3 gap-px bg-white/15 max-[600px]:grid-cols-1">
+      {indicadores.map((item) => <div key={item.titulo} className="flex items-start gap-4 bg-hidro-marino p-6 max-[600px]:items-center max-[600px]:p-4">
+        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-white/10 text-xs font-bold text-hidro-amarillo">{item.numero}</span>
+        <div className="min-w-0"><strong className="block text-3xl font-black leading-none">{item.valor}</strong><span className="mt-2 block text-sm font-semibold">{item.titulo}</span><span className="mt-1 block text-xs leading-5 text-[#c4d7ed]">{item.detalle}</span></div>
+      </div>)}
+    </div>
+  </section>;
 }

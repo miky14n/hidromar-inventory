@@ -2,7 +2,10 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { usePathname } from "next/navigation";
+import { useDatos } from "@/lib/api/useDatos";
 import CerrarSesion from "@/components/CerrarSesion";
+import AvisoFacturas from "@/components/AvisoFacturas";
 import type { Permiso } from "@/lib/tipos/permisos";
 
 function Icono({ tipo }: { tipo: "inicio" | "productos" | "ingresos" | "inventario" | "traspasos" | "ventas" | "caja" | "reportes" | "usuarios" | "facturas" }) {
@@ -11,8 +14,21 @@ function Icono({ tipo }: { tipo: "inicio" | "productos" | "ingresos" | "inventar
   </svg>;
 }
 
-export default function Navegacion({ actual, permisos }: { actual: "inicio" | "productos" | "ingresos" | "inventario" | "traspasos" | "ventas" | "caja" | "reportes" | "usuarios" | "facturas"; permisos: Permiso[] }) {
+type Seccion = "inicio" | "productos" | "ingresos" | "inventario" | "traspasos" | "ventas" | "caja" | "reportes" | "usuarios" | "facturas";
+
+export default function Navegacion() {
+  const ruta = usePathname();
+  if (ruta === "/iniciar-sesion" || ruta === "/sin-acceso") return null;
+  const seccion = ruta.split("/")[1];
+  const secciones: Seccion[] = ["productos", "ingresos", "inventario", "traspasos", "ventas", "caja", "reportes", "usuarios", "facturas"];
+  const actual: Seccion = secciones.find(item => item === seccion) ?? "inicio";
+  return <MenuNavegacion actual={actual} />;
+}
+
+function MenuNavegacion({ actual }: { actual: Seccion }) {
+  const { datos } = useDatos<{ permisos: Permiso[] }>("/api/panel?soloPermisos=1");
   const [menuAbierto, setMenuAbierto] = useState(false);
+  const permisos = datos?.permisos ?? [];
   const enlaces = [
     { id: "inicio" as const, href: "/", titulo: "Inicio", detalle: "Resumen general" },
     { id: "productos" as const, href: "/productos", titulo: "Productos", detalle: "Catálogo de productos" },
@@ -25,24 +41,40 @@ export default function Navegacion({ actual, permisos }: { actual: "inicio" | "p
     { id: "reportes" as const, href: "/reportes", titulo: "Reportes", detalle: "Ventas e inventario" },
     { id: "usuarios" as const, href: "/usuarios", titulo: "Usuarios", detalle: "Accesos y roles" },
   ];
-  return <aside className="flex min-h-screen w-64 shrink-0 flex-col bg-[linear-gradient(165deg,#082d66_0%,#061d43_100%)] px-4 pb-5 pt-7 text-white max-[760px]:min-h-0 max-[760px]:w-full max-[760px]:gap-3.5 max-[760px]:px-[18px] max-[760px]:pb-3 max-[760px]:pt-3.5 max-[420px]:gap-[11px] max-[420px]:px-3.5">
-    <div className="flex items-center justify-between px-2 pb-[33px] pt-0.5 max-[760px]:p-0">
-      <div className="flex items-center gap-3 max-[760px]:gap-2.5"><div className="flex h-[42px] w-[42px] items-center justify-center rounded-xl bg-[#f4d53b] text-[23px] font-extrabold text-[#092658] shadow-[0_5px_18px_#00173555] max-[760px]:h-9 max-[760px]:w-9 max-[760px]:text-xl">H<span className="text-2xl text-[#e51a3a]">.</span></div><div><strong className="block text-[15px] tracking-[.12em] max-[760px]:text-[13px]">HIDROMAR</strong><span className="mt-[5px] block text-[9px] tracking-[.11em] text-[#b7c8e0] max-[760px]:text-[8px]">INVENTARIO &amp; GESTIÓN</span></div></div>
-      <button type="button" className="hidden min-h-11 items-center gap-2 rounded-xl border border-white/20 px-3 text-sm font-semibold text-white transition-colors hover:bg-white/10 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[#f4d53b] max-[760px]:flex" aria-controls="navegacion-principal" aria-expanded={menuAbierto} onClick={() => setMenuAbierto((abierto) => !abierto)}>
-        <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">{menuAbierto ? <path d="M6 6l12 12M18 6 6 18" /> : <path d="M4 7h16M4 12h16M4 17h16" />}</svg>
-        {menuAbierto ? "Cerrar" : "Menú"}
+  const visibles = datos ? enlaces.filter((enlace) => (enlace.id !== "ingresos" || permisos.includes("ingresos:gestionar")) && (enlace.id !== "reportes" || permisos.includes("reportes:financieros")) && (enlace.id !== "usuarios" || permisos.includes("usuarios:crear")) && (enlace.id !== "facturas" || permisos.includes("facturas:gestionar"))) : [];
+  const grupos = [
+    { titulo: "GENERAL", ids: ["inicio"] },
+    { titulo: "OPERACIÓN", ids: ["ventas", "caja", "traspasos"] },
+    { titulo: "MERCADERÍA", ids: ["productos", "inventario", "ingresos"] },
+    { titulo: "ADMINISTRACIÓN", ids: ["facturas", "reportes", "usuarios"] },
+  ];
+  return <aside className="sticky top-0 flex h-dvh w-[248px] shrink-0 flex-col self-start bg-[linear-gradient(165deg,#082d66_0%,#061d43_100%)] px-4 py-6 text-white max-[760px]:static max-[760px]:h-auto max-[760px]:w-full max-[760px]:px-4 max-[760px]:py-3">
+    {datos && <AvisoFacturas />}
+    <div className="flex items-center justify-between gap-3 px-1 pb-6 max-[760px]:pb-0">
+      <Link href="/" className="flex items-center gap-3 text-white no-underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-hidro-amarillo" onClick={() => setMenuAbierto(false)}>
+        <span className="grid h-11 w-11 shrink-0 place-items-center rounded-[14px] bg-hidro-amarillo text-xl font-black text-[#092658]">H<span className="sr-only">idromar</span></span>
+        <span><strong className="block text-[15px] font-black tracking-[.12em]">HIDROMAR<span className="text-[#e51a3a]">.</span></strong><span className="mt-1 block text-[10px] font-medium tracking-wide text-[#b3c8df]">Inventario y gestión</span></span>
+      </Link>
+      <button type="button" className="hidden min-h-11 items-center gap-2 rounded-xl border border-white/20 px-3 text-sm font-semibold hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-hidro-amarillo max-[760px]:flex" aria-controls="navegacion-principal" aria-expanded={menuAbierto} onClick={() => setMenuAbierto((abierto) => !abierto)}>
+        <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">{menuAbierto ? <path d="M6 6l12 12M18 6 6 18" /> : <path d="M4 7h16M4 12h16M4 17h16" />}</svg>{menuAbierto ? "Cerrar" : "Menú"}
       </button>
     </div>
-    <div className="mx-[11px] mb-3 text-[9px] font-bold tracking-[.13em] text-[#91a8c9] max-[760px]:hidden">ESPACIO DE TRABAJO</div>
-    <nav id="navegacion-principal" className={`grid gap-[7px] max-[760px]:grid-cols-2 max-[760px]:gap-2 ${menuAbierto ? "max-[760px]:grid" : "max-[760px]:hidden"}`} aria-label="Navegación principal">
-      {enlaces.filter((enlace) => (enlace.id !== "ingresos" || permisos.includes("ingresos:gestionar")) && (enlace.id !== "reportes" || permisos.includes("reportes:financieros")) && (enlace.id !== "usuarios" || permisos.includes("usuarios:crear")) && (enlace.id !== "facturas" || permisos.includes("facturas:gestionar"))).map((enlace) => {
-        const activo = actual === enlace.id;
-        return <Link key={enlace.id} href={enlace.href} onClick={() => setMenuAbierto(false)} className={`relative flex items-center gap-3 rounded-[11px] border p-3 no-underline transition-colors focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[#f4d53b] max-[760px]:min-h-[50px] max-[760px]:min-w-0 max-[760px]:gap-2 max-[760px]:px-2.5 max-[760px]:py-[7px] ${activo ? "border-white bg-white text-[#123360] shadow-[0_5px_16px_#00173540] before:absolute before:-left-4 before:h-[27px] before:w-[3px] before:rounded-r before:bg-[#f4d53b] before:content-[''] max-[760px]:before:hidden" : "border-transparent text-[#b9cbe3] hover:bg-white/7 hover:text-white"}`} aria-current={activo ? "page" : undefined}>
-          <span className={`grid h-[37px] w-[37px] shrink-0 place-items-center rounded-[9px] max-[760px]:h-8 max-[760px]:w-8 ${activo ? "bg-[#eaf2ff] text-[#0759bd]" : "bg-white/6 text-[#b9d0ed]"}`}><Icono tipo={enlace.id} /></span><span className="min-w-0 flex-1"><strong className="block text-[13px] leading-tight max-[760px]:whitespace-nowrap max-[760px]:text-xs max-[420px]:text-[11px]">{enlace.titulo}</strong><small className={`mt-1 block text-[10px] leading-[1.3] max-[760px]:hidden ${activo ? "text-[#7188a5]" : "text-[#9eb4d2]"}`}>{enlace.detalle}</small></span><span className={`text-[21px] max-[760px]:hidden ${activo ? "text-[#0759bd]" : "text-[#8aa3c6]"}`} aria-hidden="true">›</span>
-        </Link>;
+    <nav id="navegacion-principal" className={`flex min-h-0 flex-1 flex-col gap-5 max-[760px]:pt-5 ${menuAbierto ? "max-[760px]:flex" : "max-[760px]:hidden"}`} aria-label="Navegación principal">
+      <div className="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto overscroll-contain max-[760px]:max-h-[55dvh] max-[760px]:flex-none">
+      {grupos.map((grupo) => {
+        const opciones = grupo.ids.flatMap((id) => visibles.filter((enlace) => enlace.id === id));
+        if (!opciones.length) return null;
+        return <div key={grupo.titulo}><p className="mb-2 px-3 text-[10px] font-bold tracking-[.13em] text-[#9eb6d3]">{grupo.titulo}</p><div className="grid gap-1 max-[760px]:grid-cols-2 max-[380px]:grid-cols-1">
+          {opciones.map((enlace) => {
+            const activo = actual === enlace.id;
+            return <Link key={enlace.id} href={enlace.href} onClick={() => setMenuAbierto(false)} aria-current={activo ? "page" : undefined} className={`flex min-h-11 min-w-0 items-center gap-3 rounded-xl px-3 py-2.5 text-[13px] font-semibold no-underline transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-hidro-amarillo ${activo ? "bg-white text-[#123360]" : "text-[#c6d8eb] hover:bg-white/10 hover:text-white"}`}>
+              <Icono tipo={enlace.id} /><span className="min-w-0 flex-1">{enlace.titulo}</span>{activo && <span className="h-1.5 w-1.5 rounded-full bg-hidro-amarillo" aria-hidden="true" />}
+            </Link>;
+          })}
+        </div></div>;
       })}
-      <CerrarSesion />
+      </div>
+      <div className="shrink-0 border-t border-white/15 pt-3"><CerrarSesion /></div>
     </nav>
-    <div className="mt-auto flex items-center gap-2.5 border-t border-white/13 px-2 pt-[19px] max-[760px]:hidden"><div className="grid h-9 w-9 place-items-center rounded-full bg-white/8 font-bold">H</div><div><strong className="block text-xs">Hidromar</strong><span className="mt-[5px] block text-[10px] text-[#a8bdd8]">Panel de gestión</span></div><span className="ml-auto h-[7px] w-[7px] rounded-full bg-[#f4d53b]" aria-hidden="true" /></div>
   </aside>;
 }

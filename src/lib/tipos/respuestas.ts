@@ -7,7 +7,7 @@ export type DatosIngresos = { rol: Rol; permisos: Permiso[]; productos: Producto
 export type DatosProductos = { rol: Rol; permisos: Permiso[]; productos: Producto[] };
 export type DatosTraspasos = DatosInventario & { precios: Record<string, number> };
 export type DatosHistorial = { rol: Rol; permisos: Permiso[]; registros: Traspaso[] };
-export type DatosVentas = DatosInventario & { precios: { productoId: string; tipo: string; precio: number }[]; tiendasConCaja: string[] };
+export type DatosVentas = DatosInventario & { precios: { productoId: string; tipo: string; precio: number }[]; tiendasConCaja: string[]; tiendaHabitualId: string | null };
 export type DatosCaja = { rol: Rol; permisos: Permiso[]; tiendas: TiendaCaja[]; historial: CierreCaja[] };
 
 export type DatosHistorialVentas = { permisos: Permiso[]; pagina: number; hayMas: boolean; ventas: { id: string; fecha: string; tienda: string; vendedor: string; estado: string; total: string; pagos: { metodo: string; monto: string }[]; productos: { nombre: string; codigo: string; cantidad: string; precio: string; subtotal: string }[] }[] };

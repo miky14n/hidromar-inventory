@@ -1,6 +1,5 @@
 "use client";
 import { useState, type FormEvent } from "react";
-import Navegacion from "@/components/Navegacion";
 import GraficoBarras from "@/components/GraficoBarras";
 import { useDatos } from "@/lib/api/useDatos";
 import type { DatosReportes } from "@/lib/tipos/reportes";
@@ -45,22 +44,22 @@ export default function ReportesPage() {
 
   if (error) return <main className="m-auto max-w-[1100px] px-[6%] pb-8 pt-[42px] max-[760px]:px-5 max-[760px]:py-[30px] max-[420px]:px-3.5 max-[420px]:py-6" role="alert">{error}</main>;
   if (!datos) return <main className="m-auto max-w-[1100px] px-[6%] pb-8 pt-[42px] max-[760px]:px-5 max-[760px]:py-[30px] max-[420px]:px-3.5 max-[420px]:py-6" aria-live="polite">Cargando reportes…</main>;
-  const { reportes: r, permisos } = datos;
+  const { reportes: r } = datos;
 
   return (
     <div className="flex min-h-screen max-[760px]:flex-col">
-      <Navegacion actual="reportes" permisos={permisos} />
-      <main className="min-w-0 flex-1">
-        <header className="flex h-[70px] items-center justify-between border-b border-[#dfe8f1] bg-white px-[6%] text-xs text-[#8898a1] [&_strong]:font-semibold [&_strong]:text-[#374f5d] max-[760px]:px-5 max-[420px]:h-[55px]">
+
+      <main className="min-w-0 flex-1 bg-hidro-fondo">
+        <header className="flex min-h-16 items-center justify-between border-b border-[#dce6f0] bg-white px-[6%] text-sm text-[#526b85] [&_strong]:font-bold [&_strong]:text-[#0759bd] max-[760px]:min-h-14 max-[760px]:px-5">
           <span>
             Hidromar <span className="px-2.5 text-[#c3d0d5]">/</span> <strong>Reportes</strong>
           </span>
-          <span className="text-[10px] tracking-[.1em] text-[#99a9b0] max-[760px]:hidden">ANÁLISIS DEL NEGOCIO</span>
+          <span className="text-[11px] font-bold tracking-[.1em] text-[#586f89] max-[760px]:hidden">ANÁLISIS DEL NEGOCIO</span>
         </header>
         <div className="m-auto max-w-[1220px] px-[6%] pb-8 pt-[38px] max-[760px]:px-5 max-[760px]:py-[26px] max-[420px]:px-3.5 max-[420px]:py-6">
-          <div className="mb-[25px] flex items-center justify-between gap-5 max-[600px]:flex-col max-[600px]:items-start [&_h1]:my-[9px]! [&_h1]:text-[32px]! [&_h1]:font-bold max-[600px]:[&_h1]:text-[27px]! [&_p]:my-1.5! [&_p]:text-[13px]! [&_p]:leading-normal! [&_p]:text-[#71859b]!">
+          <div className="mb-[25px] flex items-center justify-between gap-5 max-[600px]:flex-col max-[600px]:items-start [&_h1]:my-[9px]! [&_h1]:text-[32px]! [&_h1]:font-bold max-[600px]:[&_h1]:text-[27px]! [&_p]:my-1.5! [&_p]:text-[13px]! [&_p]:leading-normal! [&_p]:text-[#526b85]!">
             <div>
-              <div className="flex items-center gap-2 text-[10px] font-bold tracking-[.15em] text-[#0759bd] [&>span]:h-[7px] [&>span]:w-[7px] [&>span]:rounded-full [&>span]:bg-[#e51937]">
+              <div className="flex items-center gap-2 text-[10px] font-bold tracking-[.15em] text-hidro-azul [&>span]:h-[7px] [&>span]:w-[7px] [&>span]:rounded-full [&>span]:bg-[#e51937]">
                 <span /> INFORMACIÓN PARA DECIDIR
               </div>
               <h1>Reportes</h1>
@@ -71,15 +70,15 @@ export default function ReportesPage() {
             </span>
           </div>
 
-          <form className="mb-5 rounded-2xl border border-[#e0ebf5] bg-white p-6 shadow-[0_8px_25px_#123b680a] max-[600px]:p-[17px]" onSubmit={aplicar}>
-            <div className="mb-4 [&_p]:mt-1 [&_p]:text-xs [&_p]:text-[#71859b] [&_strong]:block [&_strong]:text-xs [&_strong]:font-bold [&_strong]:text-[#224469]">
+          <form className="mb-5 rounded-[22px] border border-[#dce6f0] bg-white p-7 shadow-[0_8px_28px_#123b680a] max-[600px]:p-5" onSubmit={aplicar}>
+            <div className="mb-6 border-b border-[#e4edf5] pb-5 [&_p]:mt-2 [&_p]:text-sm [&_p]:leading-6 [&_p]:text-[#526b85] [&_strong]:block [&_strong]:text-xl [&_strong]:font-bold [&_strong]:text-hidro-texto">
               <div>
                 <strong>Personaliza tu consulta</strong>
                 <p>Las fechas y el vendedor se aplican a las ventas. La ubicación se aplica a ambos reportes.</p>
               </div>
             </div>
             {errorFiltro && <p role="alert" className="mt-3 text-xs text-[#b4233c]">{errorFiltro}</p>}
-            <div className="grid grid-cols-[1fr_1fr_1.5fr_auto] items-end gap-3 max-[900px]:grid-cols-2 max-[600px]:grid-cols-1 [&_input]:h-[46px] [&_input]:w-full [&_input]:rounded-[9px] [&_input]:border [&_input]:border-[#d9e5f1] [&_input]:bg-white [&_input]:px-3 [&_input]:text-[13px] [&_input]:text-[#173c67] [&_label]:grid [&_label]:gap-2 [&_label]:text-xs [&_label]:font-bold [&_label]:text-[#536c86] [&_select:disabled]:bg-[#f8fafc] [&_select:disabled]:text-[#9ba8b8] [&_select]:h-[46px] [&_select]:w-full [&_select]:rounded-[9px] [&_select]:border [&_select]:border-[#d9e5f1] [&_select]:bg-white [&_select]:px-3 [&_select]:text-[13px] [&_select]:text-[#173c67]">
+            <div className="grid grid-cols-[1fr_1fr_1.5fr_auto] items-end gap-4 max-[900px]:grid-cols-2 max-[600px]:grid-cols-1 [&_input]:min-h-12 [&_input]:min-w-0 [&_input]:w-full [&_input]:rounded-xl [&_input]:border [&_input]:border-[#b9cadb] [&_input]:bg-white [&_input]:px-3 [&_input]:text-base [&_input]:text-[#173c67] [&_input:focus-visible]:outline-2 [&_input:focus-visible]:outline-offset-2 [&_input:focus-visible]:outline-hidro-azul [&_label]:grid [&_label]:gap-2 [&_label]:text-sm [&_label]:font-bold [&_label]:text-[#536c86] [&_select:disabled]:bg-[#f8fafc] [&_select:disabled]:text-[#9ba8b8] [&_select]:min-h-12 [&_select]:min-w-0 [&_select]:w-full [&_select]:rounded-xl [&_select]:border [&_select]:border-[#b9cadb] [&_select]:bg-white [&_select]:px-3 [&_select]:text-base [&_select]:text-[#173c67] [&_select:focus-visible]:outline-2 [&_select:focus-visible]:outline-offset-2 [&_select:focus-visible]:outline-hidro-azul">
               <label>
                 Período
                 <select name="periodo" disabled={rangoPersonalizado} defaultValue="todos">
@@ -106,13 +105,13 @@ export default function ReportesPage() {
                 <input name="vendedor" type="search" maxLength={100} placeholder="Buscar por nombre" />
               </label>
               <button
-                className="rounded-[7px] border-0 bg-[#0759bd] px-[18px] py-[13px] text-xs font-bold text-white hover:bg-[#064492] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[#e51937]"
+                className="min-h-12 rounded-xl border-0 bg-hidro-azul px-5 py-3 text-sm font-bold text-white hover:bg-[#064492] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-hidro-azul"
                 type="submit"
               >
                 Aplicar filtros
               </button>
             </div>
-            <label className="mt-[17px] flex items-center gap-2 text-xs font-bold text-[#536c86] [&_input]:h-4 [&_input]:w-4 [&_input]:accent-[#0759bd]">
+            <label className="mt-[17px] flex min-h-11 items-center gap-3 text-sm font-bold text-[#536c86] [&_input]:h-4 [&_input]:w-4 [&_input]:accent-hidro-azul">
               <input
                 type="checkbox"
                 checked={rangoPersonalizado}
@@ -124,7 +123,7 @@ export default function ReportesPage() {
               Usar un rango de fechas personalizado
             </label>
             {rangoPersonalizado && (
-              <div className="mt-3.5 grid grid-cols-2 gap-3 max-[700px]:grid-cols-1 [&_input]:h-[43px] [&_input]:min-w-0 [&_input]:rounded-lg [&_input]:border [&_input]:border-[#d9e5f1] [&_input]:px-2.5 [&_input]:text-[#173c67] [&_label]:grid [&_label]:gap-1.5 [&_label]:text-[11px] [&_label]:font-bold [&_label]:text-[#536c86]">
+              <div className="mt-3.5 grid grid-cols-2 gap-3 max-[700px]:grid-cols-1 [&_input]:min-h-12 [&_input]:min-w-0 [&_input]:rounded-lg [&_input]:border [&_input]:border-[#b9cadb] [&_input]:px-2.5 [&_input]:text-[#173c67] [&_label]:grid [&_label]:gap-1.5 [&_label]:text-sm [&_label]:font-bold [&_label]:text-[#536c86]">
                 <label>
                   Desde
                   <input type="date" name="desde" required />
@@ -137,7 +136,7 @@ export default function ReportesPage() {
             )}
           </form>
 
-          <div className="mb-5 grid grid-cols-3 gap-3.5 max-[760px]:grid-cols-1 [&>div]:rounded-2xl [&>div]:border [&>div]:border-[#e0ebf5] [&>div]:bg-white [&>div]:p-5 [&>div]:shadow-[0_8px_25px_#123b680a] [&_small]:mt-1.5 [&_small]:block [&_small]:text-[11px] [&_small]:text-[#8fa0b5] [&_span]:block [&_span]:text-[10px] [&_span]:font-bold [&_span]:tracking-[.09em] [&_span]:text-[#7891ad] [&_strong]:mt-1.5 [&_strong]:block [&_strong]:text-[26px] [&_strong]:font-bold [&_strong]:leading-none [&_strong]:text-[#12396b]">
+          <div className="mb-5 grid grid-cols-3 gap-1 overflow-hidden rounded-[22px] bg-[#c7daec] max-[760px]:grid-cols-1 [&>div]:bg-hidro-marino [&>div]:p-6 [&_small]:mt-2 [&_small]:block [&_small]:text-xs [&_small]:leading-5 [&_small]:text-[#c4d7ed] [&_span]:block [&_span]:text-[11px] [&_span]:font-bold [&_span]:tracking-[.09em] [&_span]:text-hidro-amarillo [&_strong]:mt-3 [&_strong]:block [&_strong]:text-3xl [&_strong]:font-bold [&_strong]:leading-none [&_strong]:text-white">
             <div>
               <span>VENTAS CONFIRMADAS</span>
               <strong>{r.resumen.cantidad}</strong>
@@ -160,10 +159,10 @@ export default function ReportesPage() {
             <GraficoBarras titulo="Cobros por medio de pago" descripcion="Pagos confirmados de las ventas seleccionadas." datos={r.porPago} />
           </div>
 
-          <section className="mb-5 rounded-2xl border border-[#e0ebf5] bg-white p-6 shadow-[0_8px_25px_#123b680a] max-[600px]:p-[17px]">
-            <div className="mb-5 flex items-start justify-between gap-[15px] max-[600px]:flex-col [&_h2]:my-1.5! [&_h2]:text-[19px]! [&_h2]:font-bold [&_p]:my-1.5! [&_p]:text-[13px]! [&_p]:leading-normal! [&_p]:text-[#71859b]!">
+          <section className="mb-5 rounded-[22px] border border-[#dce6f0] bg-white p-7 shadow-[0_8px_28px_#123b680a] max-[600px]:p-5">
+            <div className="mb-5 flex items-start justify-between gap-[15px] max-[600px]:flex-col [&_h2]:my-1.5! [&_h2]:text-[19px]! [&_h2]:font-bold [&_p]:my-1.5! [&_p]:text-[13px]! [&_p]:leading-normal! [&_p]:text-[#526b85]!">
               <div>
-                <span className="text-[10px] font-extrabold tracking-[.09em] text-[#6885a5]">COMERCIAL</span>
+                <span className="text-[11px] font-extrabold tracking-[.09em] text-hidro-azul">COMERCIAL</span>
                 <h2>Detalle de ventas</h2>
                 <p>Operaciones confirmadas, ordenadas de la más reciente a la más antigua.</p>
               </div>
@@ -173,11 +172,11 @@ export default function ReportesPage() {
             </div>
             <div className="border-t border-[#eaf0f6]">
               {r.ventas.length === 0 ? (
-                <p className="py-5 text-center text-[13px] text-[#71859b]">No hay ventas para esta selección.</p>
+                <p className="py-5 text-center text-[13px] text-[#526b85]">No hay ventas para esta selección.</p>
               ) : (
                 r.ventas.map((v) => (
                   <article className="flex items-center justify-between gap-3 border-b border-[#edf2f7] py-3.5 max-[600px]:flex-col max-[600px]:items-start max-[600px]:gap-2.5" key={v.id}>
-                    <div className="flex items-center gap-3 [&_small]:mt-1 [&_small]:block [&_small]:text-[11px] [&_small]:text-[#8295aa] [&_strong]:block [&_strong]:text-[13px] [&_strong]:font-semibold [&_strong]:text-[#24496f]">
+                    <div className="flex items-center gap-3 [&_small]:mt-1 [&_small]:block [&_small]:text-xs [&_small]:text-[#526b85] [&_strong]:block [&_strong]:text-[13px] [&_strong]:font-semibold [&_strong]:text-[#24496f]">
                       <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-[#eaf3ff] text-base font-bold text-[#0759bd]">↗</span>
                       <div>
                         <strong>Venta #{v.id}</strong>
@@ -193,7 +192,7 @@ export default function ReportesPage() {
                 ))
               )}
             </div>
-            <div className="mt-5 flex items-center justify-between border-t border-[#edf2f7] pt-4 text-xs text-[#627b95] [&_button:disabled]:cursor-not-allowed [&_button:disabled]:opacity-40 [&_button]:rounded-md [&_button]:border [&_button]:border-[#d9e5f1] [&_button]:bg-white [&_button]:px-3 [&_button]:py-1.5 [&_button]:font-bold [&_button]:text-[#245888]">
+            <div className="mt-5 flex items-center justify-between border-t border-[#edf2f7] pt-4 text-xs text-[#627b95] [&_button:disabled]:cursor-not-allowed [&_button:disabled]:opacity-40 [&_button]:rounded-md [&_button]:border [&_button]:border-[#d9e5f1] [&_button]:bg-white [&_button]:px-3 [&_button]:min-h-11 [&_button]:py-2 [&_button]:font-bold [&_button]:text-[#245888]">
               <button type="button" disabled={paginaVentas === 1} onClick={() => setPaginaVentas((n) => n - 1)}>
                 ← Anterior
               </button>
@@ -204,10 +203,10 @@ export default function ReportesPage() {
             </div>
           </section>
 
-          <section className="mb-5 rounded-2xl border border-[#e0ebf5] bg-white p-6 shadow-[0_8px_25px_#123b680a] max-[600px]:p-[17px]">
-            <div className="mb-5 flex items-start justify-between gap-[15px] max-[600px]:flex-col [&_h2]:my-1.5! [&_h2]:text-[19px]! [&_h2]:font-bold [&_p]:my-1.5! [&_p]:text-[13px]! [&_p]:leading-normal! [&_p]:text-[#71859b]!">
+          <section className="mb-5 rounded-[22px] border border-[#dce6f0] bg-white p-7 shadow-[0_8px_28px_#123b680a] max-[600px]:p-5">
+            <div className="mb-5 flex items-start justify-between gap-[15px] max-[600px]:flex-col [&_h2]:my-1.5! [&_h2]:text-[19px]! [&_h2]:font-bold [&_p]:my-1.5! [&_p]:text-[13px]! [&_p]:leading-normal! [&_p]:text-[#526b85]!">
               <div>
-                <span className="text-[10px] font-extrabold tracking-[.09em] text-[#6885a5]">INVENTARIO</span>
+                <span className="text-[11px] font-extrabold tracking-[.09em] text-hidro-azul">INVENTARIO</span>
                 <h2>Existencias por ubicación</h2>
                 <p>Saldo actual, incluyendo salidas de traspasos pendientes de recepción.</p>
               </div>
@@ -217,11 +216,11 @@ export default function ReportesPage() {
             </div>
             <div className="border-t border-[#eaf0f6]">
               {r.inventario.length === 0 ? (
-                <p className="py-5 text-center text-[13px] text-[#71859b]">No hay movimientos de inventario para esta selección.</p>
+                <p className="py-5 text-center text-[13px] text-[#526b85]">No hay movimientos de inventario para esta selección.</p>
               ) : (
                 r.inventario.map((i) => (
                   <article className="flex items-center justify-between gap-3 border-b border-[#edf2f7] py-3.5 max-[600px]:flex-col max-[600px]:items-start max-[600px]:gap-2.5" key={`${i.id}-${i.ubicacionId}`}>
-                    <div className="flex items-center gap-3 [&_small]:mt-1 [&_small]:block [&_small]:text-[11px] [&_small]:text-[#8295aa] [&_strong]:block [&_strong]:text-[13px] [&_strong]:font-semibold [&_strong]:text-[#24496f]">
+                    <div className="flex items-center gap-3 [&_small]:mt-1 [&_small]:block [&_small]:text-xs [&_small]:text-[#526b85] [&_strong]:block [&_strong]:text-[13px] [&_strong]:font-semibold [&_strong]:text-[#24496f]">
                       <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-[#edf6ee] text-base font-bold text-[#1c7847]">▦</span>
                       <div>
                         <strong>{i.producto}</strong>
@@ -235,7 +234,7 @@ export default function ReportesPage() {
                 ))
               )}
             </div>
-            <div className="mt-5 flex items-center justify-between border-t border-[#edf2f7] pt-4 text-xs text-[#627b95] [&_button:disabled]:cursor-not-allowed [&_button:disabled]:opacity-40 [&_button]:rounded-md [&_button]:border [&_button]:border-[#d9e5f1] [&_button]:bg-white [&_button]:px-3 [&_button]:py-1.5 [&_button]:font-bold [&_button]:text-[#245888]">
+            <div className="mt-5 flex items-center justify-between border-t border-[#edf2f7] pt-4 text-xs text-[#627b95] [&_button:disabled]:cursor-not-allowed [&_button:disabled]:opacity-40 [&_button]:rounded-md [&_button]:border [&_button]:border-[#d9e5f1] [&_button]:bg-white [&_button]:px-3 [&_button]:min-h-11 [&_button]:py-2 [&_button]:font-bold [&_button]:text-[#245888]">
               <button type="button" disabled={paginaInventario === 1} onClick={() => setPaginaInventario((n) => n - 1)}>
                 ← Anterior
               </button>

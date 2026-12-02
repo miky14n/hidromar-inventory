@@ -53,7 +53,7 @@ export default function HistorialTraspasos({ registrosIniciales: registros }: { 
   return (
     <>
       <section className="mb-5 rounded-xl border border-[#e4ecef] bg-white px-7 py-[25px] shadow-[0_3px_12px_#183a4910] max-[760px]:p-[21px] [&_p]:text-xs">
-        <div className="mb-5 flex items-end justify-between gap-4 max-[760px]:items-start [&_h2]:mb-1 [&_h2]:mt-1.5 [&_h2]:text-[18px] [&_h2]:font-bold max-[760px]:[&_h2]:text-base [&_p]:text-xs [&_p]:text-[#687b92] max-[760px]:[&_p]:max-w-[230px]">
+        <div className="mb-5 flex items-end justify-between gap-4 max-[760px]:items-start [&_h2]:mb-1 [&_h2]:mt-1.5 [&_h2]:text-[18px] [&_h2]:font-bold max-[760px]:[&_h2]:text-lg [&_p]:text-xs [&_p]:text-[#526b85] max-[760px]:[&_p]:max-w-[230px]">
           <div>
             <span className="text-[9px] font-bold tracking-[.13em] text-[#8095ad]">REGISTRO DE MOVIMIENTOS</span>
             <h2>Todos los traspasos</h2>
@@ -96,7 +96,7 @@ export default function HistorialTraspasos({ registrosIniciales: registros }: { 
                     <strong>{item.id}</strong>
                     <small>{item.fecha} · {item.lineas.length} {item.lineas.length === 1 ? "producto" : "productos"}</small>
                   </span>
-                  <span className="text-left max-[760px]:hidden [&_small]:block [&_small]:text-[9px] [&_small]:font-bold [&_small]:tracking-[.08em] [&_small]:text-[#91a2b5] [&_strong]:mt-1 [&_strong]:block [&_strong]:text-xs [&_strong]:font-semibold [&_strong]:text-[#25486e]">
+                  <span className="text-left max-[760px]:hidden [&_small]:block [&_small]:text-xs [&_small]:font-bold [&_small]:tracking-[.08em] [&_small]:text-[#91a2b5] [&_strong]:mt-1 [&_strong]:block [&_strong]:text-xs [&_strong]:font-semibold [&_strong]:text-[#25486e]">
                     <small>ORIGEN → DESTINO</small>
                     <strong>{item.origen} <span className="text-[#7095bf]">→</span> {item.destino}</strong>
                   </span>
@@ -136,7 +136,7 @@ export default function HistorialTraspasos({ registrosIniciales: registros }: { 
                   {item.estado === "pendiente" && (
                     <div className="mt-4 flex items-center justify-between gap-3 border-t border-[#edf1f6] pt-3.5 max-[760px]:flex-col max-[760px]:items-start">
                       <p className="text-xs text-[#55718e]">La recepción de este traspaso está pendiente.</p>
-                      <button type="button" className="rounded-[7px] border-0 bg-[#0759bd] px-[18px] py-[13px] text-xs font-bold text-white hover:bg-[#064492] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[#e51937]" onClick={() => { setSeleccion(item.id); setMensaje(""); }}>
+                      <button type="button" className="min-h-12 rounded-xl border-0 bg-hidro-azul px-[18px] py-[13px] text-sm font-bold text-white hover:bg-[#064492] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-hidro-azul" onClick={() => { setSeleccion(item.id); setMensaje(""); }}>
                         Confirmar recepción
                       </button>
                     </div>
@@ -159,13 +159,13 @@ export default function HistorialTraspasos({ registrosIniciales: registros }: { 
           <div ref={dialogo} className="w-full max-w-[460px] rounded-2xl bg-white p-7 text-center shadow-[0_20px_45px_#00000030]" role="dialog" aria-modal="true" aria-labelledby="history-dialog-title" onClick={(event) => event.stopPropagation()}>
             <span className="mx-auto grid h-12 w-12 place-items-center rounded-full bg-[#e6f8ee] text-xl font-bold text-[#1c7b48]">✓</span>
             <h2 id="history-dialog-title" className="mb-2 mt-3.5 text-xl font-bold">Confirmar recepción</h2>
-            <p className="text-xs leading-[1.5] text-[#5b738c]">¿Confirmas la recepción de <strong>{seleccionado.id}</strong> en <strong>{seleccionado.destino}</strong>?</p>
-            <p className="mt-2 text-[11px] text-[#8b9fad]">Al confirmar, la mercadería se sumará al inventario de destino.</p>
-            <div className="mt-6 flex justify-center gap-3">
+            <p className="text-sm leading-6 text-[#526b85]">¿Confirmas la recepción de <strong>{seleccionado.id}</strong> en <strong>{seleccionado.destino}</strong>?</p>
+            <p className="mt-2 text-sm text-[#526b85]">Al confirmar, la mercadería se sumará al inventario de destino.</p>
+            <div className="mt-6 flex flex-wrap justify-center gap-3">
               <button type="button" className="rounded-[7px] border border-[#d6e2ed] bg-white px-4 py-3 text-xs font-bold text-[#556e88] hover:bg-[#f6f9fc]" onClick={() => setSeleccion(null)}>
                 Cancelar
               </button>
-              <button type="button" className="rounded-[7px] border-0 bg-[#0759bd] px-[18px] py-[13px] text-xs font-bold text-white hover:bg-[#064492] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[#e51937]" disabled={guardando} onClick={() => confirmar(seleccionado.id)}>
+              <button type="button" className="min-h-12 rounded-xl border-0 bg-hidro-azul px-[18px] py-[13px] text-sm font-bold text-white hover:bg-[#064492] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-hidro-azul" disabled={guardando} onClick={() => confirmar(seleccionado.id)}>
                 {guardando ? "Confirmando…" : "Confirmar recepción"}
               </button>
             </div>

@@ -22,7 +22,7 @@ export default function DialogoVenta() {
         <h2 id="venta-confirmacion" className="mb-2 mt-3.5 text-xl font-bold">
           {metodo === "qr" ? "Simulación de cobro QR" : "Confirmar venta"}
         </h2>
-        <p className="text-xs leading-[1.5] text-[#5b738c]">
+        <p className="text-sm leading-6 text-[#526b85]">
           {metodo === "qr"
             ? "Esto es una simulación: no genera un QR bancario, no registra un cobro ni modifica el inventario."
             : "Se registrará el cobro en efectivo y se descontarán los productos de la tienda seleccionada."}
@@ -30,7 +30,7 @@ export default function DialogoVenta() {
         <p className="mt-2 text-xs font-semibold text-[#12396b]">
           Total estimado: <strong>Bs {dinero.format(total)}</strong>
         </p>
-        <div className="mt-6 flex justify-center gap-3">
+        <div className="mt-6 flex flex-wrap justify-center gap-3">
           <button
             type="button"
             className="rounded-[7px] border border-[#d6e2ed] bg-white px-4 py-3 text-xs font-bold text-[#556e88] hover:bg-[#f6f9fc]"
@@ -42,7 +42,7 @@ export default function DialogoVenta() {
           {metodo === "cash" ? (
             <button
               type="button"
-              className="rounded-[7px] border-0 bg-[#0759bd] px-[18px] py-[13px] text-xs font-bold text-white hover:bg-[#064492] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[#e51937] disabled:opacity-50"
+              className="min-h-12 rounded-xl border-0 bg-hidro-azul px-[18px] py-[13px] text-sm font-bold text-white hover:bg-[#064492] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-hidro-azul disabled:opacity-50"
               disabled={pendiente}
               onClick={guardar}
             >
@@ -51,7 +51,7 @@ export default function DialogoVenta() {
           ) : (
             <button
               type="button"
-              className="rounded-[7px] border-0 bg-[#0759bd] px-[18px] py-[13px] text-xs font-bold text-white hover:bg-[#064492] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[#e51937]"
+              className="min-h-12 rounded-xl border-0 bg-hidro-azul px-[18px] py-[13px] text-sm font-bold text-white hover:bg-[#064492] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-hidro-azul"
               onClick={() => {
                 setConfirmando(false);
                 setAviso("Simulación completada. No se registró ningún cobro ni venta.");
