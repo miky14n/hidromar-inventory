@@ -189,7 +189,7 @@ export default function SelectorProducto({
         <div className="col-span-2 flex max-[760px]:col-span-1">
           <button
             type="button"
-            className="min-h-12 rounded-xl border border-[#b8cfe7] bg-[#f0f6ff] px-5 text-sm font-bold text-hidro-azul hover:bg-[#e1eeff] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[#e51a3a] disabled:opacity-40"
+            className="min-h-12 rounded-xl border border-[#b8cfe7] bg-[#f0f6ff] px-5 text-sm font-bold text-hidro-azul hover:bg-[#e1eeff] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-hidro-azul disabled:opacity-40"
             disabled={!producto}
             onClick={agregar}
           >

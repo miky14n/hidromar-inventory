@@ -28,7 +28,7 @@ export default function FormularioUbicacion() {
           </select>
         </Field>
         <div className="flex items-end">
-          <button className="min-h-12 rounded-xl border-0 bg-hidro-rojo px-5 py-3 text-sm font-bold text-white hover:bg-hidro-rojo-oscuro max-[760px]:w-full focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-hidro-azul disabled:opacity-50" disabled={guardandoUbicacion}>
+          <button className="min-h-12 rounded-xl border-0 bg-hidro-azul px-5 py-3 text-sm font-bold text-white hover:bg-[#064492] max-[760px]:w-full focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-hidro-azul disabled:opacity-50" disabled={guardandoUbicacion}>
             {guardandoUbicacion ? "Guardando…" : "Guardar ubicación"}
           </button>
         </div>

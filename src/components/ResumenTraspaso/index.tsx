@@ -8,7 +8,7 @@ export default function ResumenTraspaso() {
 
   return (
     <aside className="mb-5 rounded-2xl border border-[#dce6f0] bg-hidro-superficie p-6 shadow-[0_8px_28px_#173c6810] max-[760px]:p-5 max-[760px]:text-left [&_p]:text-xs">
-      <span className="text-xs font-bold tracking-[.12em] text-hidro-rojo">RESUMEN DEL TRASPASO</span>
+      <span className="text-xs font-bold tracking-[.12em] text-hidro-azul">RESUMEN DEL TRASPASO</span>
       <h2 className="my-[10px_20px] text-[17px] font-bold">Revisa el movimiento</h2>
       <div className="mb-5 grid gap-[7px] rounded-[9px] bg-[#f5f9fe] p-[15px] [&_small]:block [&_small]:text-xs [&_small]:font-bold [&_small]:tracking-[.08em] [&_small]:text-[#526b85] [&_strong]:mt-1 [&_strong]:block [&_strong]:text-xs [&_strong]:text-[#284e76] [&>span]:text-[#3b7ec3]">
         <div>
@@ -35,7 +35,7 @@ export default function ResumenTraspaso() {
       </div>
       <button
         type="button"
-        className="mt-2 w-full min-h-12 rounded-xl border-0 bg-hidro-rojo px-[18px] py-[13px] text-sm font-bold text-white hover:bg-hidro-rojo-oscuro focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[#e51a3a] disabled:opacity-50 [&_span]:ml-3.5"
+        className="mt-2 w-full min-h-12 rounded-xl border-0 bg-hidro-azul px-[18px] py-[13px] text-sm font-bold text-white hover:bg-[#064492] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-hidro-azul disabled:opacity-50 [&_span]:ml-3.5"
         disabled={pendiente || !origen || !destino || !lineas.length}
         onClick={() =>
           iniciarTransicion(async () => {

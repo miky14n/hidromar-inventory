@@ -9,7 +9,7 @@ export default function DatosVenta() {
     <section className="mb-5 rounded-2xl border border-[#dce6f0] bg-hidro-superficie p-7 shadow-[0_8px_28px_#173c6810] max-[760px]:p-5 [&_p]:text-xs">
       <div>
         <div className="mb-[22px] flex items-center gap-3.5 [&_h2]:m-0 [&_h2]:text-lg [&_h2]:font-bold [&_p]:m-0 [&_p]:text-xs [&_p]:text-[#526b85]">
-          <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[#ffeaed] text-sm font-bold text-hidro-rojo">01</div>
+          <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[#ffeaed] text-sm font-bold text-hidro-azul">01</div>
           <div>
             <h2>Tienda y productos</h2>
             <p>Solo se muestran productos disponibles con precio vigente.</p>

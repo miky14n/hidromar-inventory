@@ -17,6 +17,7 @@ export interface TransaccionVenta {
   guardarCobro(venta: string, caja: string, metodo: string, total: string): Promise<void>;
 }
 export interface RepositorioVenta {
+  tiendaHabitual(perfilId: string): Promise<string | null>;
   transaccion<T>(operacion: (tx: TransaccionVenta) => Promise<T>): Promise<T>;
 }
 

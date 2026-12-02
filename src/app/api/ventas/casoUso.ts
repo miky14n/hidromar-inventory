@@ -1,5 +1,9 @@
 import type { Actor, SolicitudVenta, ResultadoVenta, RepositorioVenta } from "./dominio";
 
+export function obtenerTiendaHabitual(repositorio: RepositorioVenta, perfilId: string, rol: Actor["rol"]) {
+  return rol === "seller" ? repositorio.tiendaHabitual(perfilId) : Promise.resolve(null);
+}
+
 /** Reglas de venta: no depende de HTTP, Next.js ni de un controlador de base de datos. */
 export async function registrarVentaCasoUso(actor: Actor, solicitud: SolicitudVenta, repositorio: RepositorioVenta): Promise<ResultadoVenta> {
   const { tienda, metodo, clave, lineas } = solicitud;

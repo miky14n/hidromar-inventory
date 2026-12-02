@@ -1,7 +1,6 @@
 "use client";
 import { useDatos } from "@/lib/api/useDatos";
 import type { DatosIngresos } from "@/lib/tipos/respuestas";
-import Navegacion from "@/components/Navegacion";
 import FormularioUbicacion from "@/components/FormularioUbicacion";
 import RegistroMercaderia from "@/components/RegistroMercaderia";
 
@@ -9,10 +8,10 @@ export default function IngresosPage() {
   const { datos, error } = useDatos<DatosIngresos>("/api/ingresos");
   if (error) return <main className="m-auto max-w-[1100px] px-[6%] pb-8 pt-[42px] max-[760px]:px-5 max-[760px]:py-[30px] max-[420px]:px-3.5 max-[420px]:py-6" role="alert">{error}</main>;
   if (!datos) return <main className="m-auto max-w-[1100px] px-[6%] pb-8 pt-[42px] max-[760px]:px-5 max-[760px]:py-[30px] max-[420px]:px-3.5 max-[420px]:py-6" aria-live="polite">Cargando información…</main>;
-  const { permisos, productos, ubicaciones, codigoSugerido } = datos;
+  const { productos, ubicaciones, codigoSugerido } = datos;
   return (
     <div className="flex min-h-screen max-[760px]:flex-col">
-      <Navegacion actual="ingresos" permisos={permisos} />
+
       <main className="min-w-0 flex-1 bg-[#f2f6fa]">
         <header className="flex min-h-16 items-center justify-between border-b border-[#dce6f0] bg-white px-[6%] text-sm text-[#526b85] [&_strong]:font-bold [&_strong]:text-[#0759bd] max-[760px]:min-h-14 max-[760px]:px-5">
           <span>

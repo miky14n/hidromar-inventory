@@ -136,7 +136,7 @@ export default function HistorialTraspasos({ registrosIniciales: registros }: { 
                   {item.estado === "pendiente" && (
                     <div className="mt-4 flex items-center justify-between gap-3 border-t border-[#edf1f6] pt-3.5 max-[760px]:flex-col max-[760px]:items-start">
                       <p className="text-xs text-[#55718e]">La recepción de este traspaso está pendiente.</p>
-                      <button type="button" className="min-h-12 rounded-xl border-0 bg-hidro-rojo px-[18px] py-[13px] text-sm font-bold text-white hover:bg-hidro-rojo-oscuro focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[#e51937]" onClick={() => { setSeleccion(item.id); setMensaje(""); }}>
+                      <button type="button" className="min-h-12 rounded-xl border-0 bg-hidro-azul px-[18px] py-[13px] text-sm font-bold text-white hover:bg-[#064492] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-hidro-azul" onClick={() => { setSeleccion(item.id); setMensaje(""); }}>
                         Confirmar recepción
                       </button>
                     </div>
@@ -165,7 +165,7 @@ export default function HistorialTraspasos({ registrosIniciales: registros }: { 
               <button type="button" className="rounded-[7px] border border-[#d6e2ed] bg-white px-4 py-3 text-xs font-bold text-[#556e88] hover:bg-[#f6f9fc]" onClick={() => setSeleccion(null)}>
                 Cancelar
               </button>
-              <button type="button" className="min-h-12 rounded-xl border-0 bg-hidro-rojo px-[18px] py-[13px] text-sm font-bold text-white hover:bg-hidro-rojo-oscuro focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[#e51937]" disabled={guardando} onClick={() => confirmar(seleccionado.id)}>
+              <button type="button" className="min-h-12 rounded-xl border-0 bg-hidro-azul px-[18px] py-[13px] text-sm font-bold text-white hover:bg-[#064492] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-hidro-azul" disabled={guardando} onClick={() => confirmar(seleccionado.id)}>
                 {guardando ? "Confirmando…" : "Confirmar recepción"}
               </button>
             </div>

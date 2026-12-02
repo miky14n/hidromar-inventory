@@ -1,6 +1,5 @@
 "use client";
 import { useState, type FormEvent } from "react";
-import Navegacion from "@/components/Navegacion";
 import GraficoBarras from "@/components/GraficoBarras";
 import { useDatos } from "@/lib/api/useDatos";
 import type { DatosReportes } from "@/lib/tipos/reportes";
@@ -45,11 +44,11 @@ export default function ReportesPage() {
 
   if (error) return <main className="m-auto max-w-[1100px] px-[6%] pb-8 pt-[42px] max-[760px]:px-5 max-[760px]:py-[30px] max-[420px]:px-3.5 max-[420px]:py-6" role="alert">{error}</main>;
   if (!datos) return <main className="m-auto max-w-[1100px] px-[6%] pb-8 pt-[42px] max-[760px]:px-5 max-[760px]:py-[30px] max-[420px]:px-3.5 max-[420px]:py-6" aria-live="polite">Cargando reportes…</main>;
-  const { reportes: r, permisos } = datos;
+  const { reportes: r } = datos;
 
   return (
     <div className="flex min-h-screen max-[760px]:flex-col">
-      <Navegacion actual="reportes" permisos={permisos} />
+
       <main className="min-w-0 flex-1 bg-hidro-fondo">
         <header className="flex min-h-16 items-center justify-between border-b border-[#dce6f0] bg-white px-[6%] text-sm text-[#526b85] [&_strong]:font-bold [&_strong]:text-[#0759bd] max-[760px]:min-h-14 max-[760px]:px-5">
           <span>
@@ -60,7 +59,7 @@ export default function ReportesPage() {
         <div className="m-auto max-w-[1220px] px-[6%] pb-8 pt-[38px] max-[760px]:px-5 max-[760px]:py-[26px] max-[420px]:px-3.5 max-[420px]:py-6">
           <div className="mb-[25px] flex items-center justify-between gap-5 max-[600px]:flex-col max-[600px]:items-start [&_h1]:my-[9px]! [&_h1]:text-[32px]! [&_h1]:font-bold max-[600px]:[&_h1]:text-[27px]! [&_p]:my-1.5! [&_p]:text-[13px]! [&_p]:leading-normal! [&_p]:text-[#526b85]!">
             <div>
-              <div className="flex items-center gap-2 text-[10px] font-bold tracking-[.15em] text-hidro-rojo [&>span]:h-[7px] [&>span]:w-[7px] [&>span]:rounded-full [&>span]:bg-[#e51937]">
+              <div className="flex items-center gap-2 text-[10px] font-bold tracking-[.15em] text-hidro-azul [&>span]:h-[7px] [&>span]:w-[7px] [&>span]:rounded-full [&>span]:bg-[#e51937]">
                 <span /> INFORMACIÓN PARA DECIDIR
               </div>
               <h1>Reportes</h1>
@@ -106,13 +105,13 @@ export default function ReportesPage() {
                 <input name="vendedor" type="search" maxLength={100} placeholder="Buscar por nombre" />
               </label>
               <button
-                className="min-h-12 rounded-xl border-0 bg-hidro-rojo px-5 py-3 text-sm font-bold text-white hover:bg-hidro-rojo-oscuro focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-hidro-azul"
+                className="min-h-12 rounded-xl border-0 bg-hidro-azul px-5 py-3 text-sm font-bold text-white hover:bg-[#064492] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-hidro-azul"
                 type="submit"
               >
                 Aplicar filtros
               </button>
             </div>
-            <label className="mt-[17px] flex min-h-11 items-center gap-3 text-sm font-bold text-[#536c86] [&_input]:h-4 [&_input]:w-4 [&_input]:accent-hidro-rojo">
+            <label className="mt-[17px] flex min-h-11 items-center gap-3 text-sm font-bold text-[#536c86] [&_input]:h-4 [&_input]:w-4 [&_input]:accent-hidro-azul">
               <input
                 type="checkbox"
                 checked={rangoPersonalizado}
@@ -163,7 +162,7 @@ export default function ReportesPage() {
           <section className="mb-5 rounded-[22px] border border-[#dce6f0] bg-white p-7 shadow-[0_8px_28px_#123b680a] max-[600px]:p-5">
             <div className="mb-5 flex items-start justify-between gap-[15px] max-[600px]:flex-col [&_h2]:my-1.5! [&_h2]:text-[19px]! [&_h2]:font-bold [&_p]:my-1.5! [&_p]:text-[13px]! [&_p]:leading-normal! [&_p]:text-[#526b85]!">
               <div>
-                <span className="text-[11px] font-extrabold tracking-[.09em] text-hidro-rojo">COMERCIAL</span>
+                <span className="text-[11px] font-extrabold tracking-[.09em] text-hidro-azul">COMERCIAL</span>
                 <h2>Detalle de ventas</h2>
                 <p>Operaciones confirmadas, ordenadas de la más reciente a la más antigua.</p>
               </div>
@@ -207,7 +206,7 @@ export default function ReportesPage() {
           <section className="mb-5 rounded-[22px] border border-[#dce6f0] bg-white p-7 shadow-[0_8px_28px_#123b680a] max-[600px]:p-5">
             <div className="mb-5 flex items-start justify-between gap-[15px] max-[600px]:flex-col [&_h2]:my-1.5! [&_h2]:text-[19px]! [&_h2]:font-bold [&_p]:my-1.5! [&_p]:text-[13px]! [&_p]:leading-normal! [&_p]:text-[#526b85]!">
               <div>
-                <span className="text-[11px] font-extrabold tracking-[.09em] text-hidro-rojo">INVENTARIO</span>
+                <span className="text-[11px] font-extrabold tracking-[.09em] text-hidro-azul">INVENTARIO</span>
                 <h2>Existencias por ubicación</h2>
                 <p>Saldo actual, incluyendo salidas de traspasos pendientes de recepción.</p>
               </div>

@@ -14,7 +14,7 @@ export default function GraficoBarras({
     <section className="mb-[18px] min-w-0 rounded-[22px] border border-[#dce6f0] bg-white p-7 shadow-[0_8px_28px_#123b680a] max-[600px]:p-5">
       <div className="mb-5 flex items-start justify-between gap-[15px] max-[600px]:flex-col [&_h2]:my-1.5! [&_h2]:text-[19px]! [&_h2]:font-bold [&_p]:my-1.5! [&_p]:text-[13px]! [&_p]:leading-normal! [&_p]:text-[#526b85]!">
         <div>
-          <span className="text-[11px] font-extrabold tracking-[.09em] text-hidro-rojo">ANÁLISIS</span>
+          <span className="text-[11px] font-extrabold tracking-[.09em] text-hidro-azul">ANÁLISIS</span>
           <h2>{titulo}</h2>
           <p>{descripcion}</p>
         </div>
@@ -33,7 +33,7 @@ export default function GraficoBarras({
               </div>
               <div className="mt-2 h-2.5 overflow-hidden rounded-[9px] bg-[#eaf1f8]">
                 <div
-                  className="h-full rounded-[9px] bg-hidro-rojo"
+                  className="h-full rounded-[9px] bg-hidro-azul"
                   style={{
                     width: `${maximo > 0 ? (Math.max(0, Number(d.total)) / maximo) * 100 : 0}%`,
                   }}

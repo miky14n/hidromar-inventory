@@ -39,7 +39,7 @@ export default function DialogoCierreCaja() {
           </button>
           <button
             type="button"
-            className="min-h-12 rounded-xl border-0 bg-hidro-rojo px-[18px] py-[13px] text-sm font-bold text-white hover:bg-hidro-rojo-oscuro focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[#e51937] disabled:opacity-50"
+            className="min-h-12 rounded-xl border-0 bg-hidro-azul px-[18px] py-[13px] text-sm font-bold text-white hover:bg-[#064492] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-hidro-azul disabled:opacity-50"
             disabled={pendiente}
             onClick={cerrar}
           >

@@ -10,7 +10,9 @@ export async function POST(request: Request, {params}: {params: Promise<{id: str
     const origin=request.headers.get("origin"),host=request.headers.get("host"); let valido=false;
     try { valido=!!origin && !!host && new URL(origin).host===host; } catch {}
     if(!valido) return NextResponse.json({mensaje:"Origen no autorizado."},{status:403,headers});
-    const resultado=await atenderAviso(repositorioFacturas,(await params).id);
+    let datos: { fechaAtencion?: unknown };
+    try { datos = await request.json(); } catch { return NextResponse.json({mensaje:"La fecha de atención no es válida."},{status:400,headers}); }
+    const resultado=await atenderAviso(repositorioFacturas,(await params).id,a.perfilId,datos?.fechaAtencion);
     return NextResponse.json(resultado,{status:resultado.ok?200:400,headers});
   } catch(error) { console.error("Error al atender aviso",error instanceof Error?error.message:"Error desconocido"); return NextResponse.json({mensaje:"No se pudo actualizar el aviso."},{status:500,headers}); }
 }

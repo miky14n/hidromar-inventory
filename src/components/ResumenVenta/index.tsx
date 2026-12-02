@@ -9,7 +9,7 @@ export default function ResumenVenta() {
 
   return (
     <aside className="mb-5 rounded-2xl border border-[#dce6f0] bg-hidro-superficie p-6 shadow-[0_8px_28px_#173c6810] max-[760px]:p-5 max-[760px]:text-left [&_p]:text-xs">
-      <span className="text-xs font-bold tracking-[.12em] text-hidro-rojo">RESUMEN DE VENTA</span>
+      <span className="text-xs font-bold tracking-[.12em] text-hidro-azul">RESUMEN DE VENTA</span>
       <h2 className="my-[10px_20px] text-[17px] font-bold">Confirma el cobro</h2>
       <div className="my-3.5 flex justify-between gap-2.5 text-sm text-[#526b85] [&_strong]:text-[#345473]">
         <span>Tienda</span>
@@ -33,7 +33,7 @@ export default function ResumenVenta() {
       <p className="mt-3! text-xs! leading-5 text-[#526b85]!">Para vender en efectivo abre tu caja en esta tienda. El QR es una simulación sin conexión bancaria.</p>
       <button
         type="button"
-        className="mt-2 w-full min-h-12 rounded-xl border-0 bg-hidro-rojo px-[18px] py-[13px] text-sm font-bold text-white hover:bg-hidro-rojo-oscuro focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[#e51937] disabled:opacity-50 [&_span]:ml-3.5"
+        className="mt-2 w-full min-h-12 rounded-xl border-0 bg-hidro-azul px-[18px] py-[13px] text-sm font-bold text-white hover:bg-[#064492] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-hidro-azul disabled:opacity-50 [&_span]:ml-3.5"
         disabled={!tienda || !lineas.length || pendiente || (metodo === "cash" && !cajaAbierta)}
         onClick={() => {
           setAviso("");

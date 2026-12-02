@@ -10,7 +10,7 @@ export default function DatosTraspaso() {
     <section className="mb-5 rounded-2xl border border-[#dce6f0] bg-hidro-superficie p-7 shadow-[0_8px_28px_#173c6810] max-[760px]:p-5 [&_p]:text-xs">
       <div>
         <div className="mb-[22px] flex items-center gap-3.5 [&_h2]:m-0 [&_h2]:text-lg [&_h2]:font-bold [&_p]:m-0 [&_p]:text-xs [&_p]:text-[#526b85]">
-          <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[#ffeaed] text-sm font-bold text-hidro-rojo">01</div>
+          <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[#ffeaed] text-sm font-bold text-hidro-azul">01</div>
           <div>
             <h2>Origen y destino</h2>
             <p>Selecciona las ubicaciones del movimiento.</p>
@@ -71,7 +71,7 @@ export default function DatosTraspaso() {
 
       <div>
         <div className="mb-[22px] flex items-center gap-3.5 [&_h2]:m-0 [&_h2]:text-lg [&_h2]:font-bold [&_p]:m-0 [&_p]:text-xs [&_p]:text-[#526b85]">
-          <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[#ffeaed] text-sm font-bold text-hidro-rojo">02</div>
+          <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[#ffeaed] text-sm font-bold text-hidro-azul">02</div>
           <div>
             <h2>Productos a trasladar</h2>
             <p>La valoración utiliza el precio de almacén por unidad base.</p>
@@ -93,7 +93,7 @@ export default function DatosTraspaso() {
             <span>Cantidad</span>
             <input type="number" min="1" step="1" value={cantidad} onChange={(event) => setCantidad(event.target.value)} />
           </label>
-          <button type="button" className="min-h-12 rounded-xl border border-[#b8cfe7] bg-[#f0f6ff] px-5 text-sm font-bold text-hidro-azul hover:bg-[#e1eeff] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[#e51a3a] max-[760px]:flex-1" onClick={agregar}>
+          <button type="button" className="min-h-12 rounded-xl border border-[#b8cfe7] bg-[#f0f6ff] px-5 text-sm font-bold text-hidro-azul hover:bg-[#e1eeff] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-hidro-azul max-[760px]:flex-1" onClick={agregar}>
             ＋ Agregar
           </button>
         </div>
@@ -115,7 +115,7 @@ export default function DatosTraspaso() {
                     <strong>{producto.nombre}</strong>
                     <small>{producto.codigo} · {producto.detalle}</small>
                   </div>
-                  <div className="flex items-center gap-2.5 text-xs text-[#526b85] max-[420px]:w-full max-[420px]:justify-between [&_button]:border-0 [&_button]:bg-transparent [&_button]:min-h-11 [&_button]:min-w-11 [&_button]:rounded-lg [&_button]:text-[21px] [&_button]:focus-visible:outline-2 [&_button]:focus-visible:outline-hidro-rojo [&_button]:text-[#a64a59] [&_button]:hover:text-[#c52d43] [&_strong]:text-[#244a75]">
+                  <div className="flex items-center gap-2.5 text-xs text-[#526b85] max-[420px]:w-full max-[420px]:justify-between [&_button]:border-0 [&_button]:bg-transparent [&_button]:min-h-11 [&_button]:min-w-11 [&_button]:rounded-lg [&_button]:text-[21px] [&_button]:focus-visible:outline-2 [&_button]:focus-visible:outline-hidro-azul [&_button]:text-[#a64a59] [&_button]:hover:text-[#c52d43] [&_strong]:text-[#244a75]">
                     <span>{linea.cantidad} × {dinero.format(preciosDemo[linea.productoId])}</span>
                     <strong>{dinero.format(linea.cantidad * preciosDemo[linea.productoId])}</strong>
                     <button type="button" onClick={() => setLineas(lineas.filter((item) => item.productoId !== linea.productoId))} aria-label={`Quitar ${producto.nombre} ${producto.detalle}`}>×</button>

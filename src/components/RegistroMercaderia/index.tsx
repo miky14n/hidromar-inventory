@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useState, type ReactNode } from "react";
+import { useActionState, useEffect, useState, type ReactNode } from "react";
 import type { Producto, Ubicacion } from "@/lib/tipos/inventario";
 import { registrarIngreso } from "@/lib/api/ingresos";
 
@@ -34,6 +34,19 @@ export default function RegistroMercaderia({
   ubicaciones: Ubicacion[];
 }) {
   const [mode, setMode] = useState<Mode>("nuevo");
+  const [busquedaProducto, setBusquedaProducto] = useState("");
+  const [busquedaAplicada, setBusquedaAplicada] = useState("");
+  const [productoSeleccionado, setProductoSeleccionado] = useState("");
+  useEffect(() => {
+    const temporizador = window.setTimeout(() => setBusquedaAplicada(busquedaProducto), 300);
+    return () => window.clearTimeout(temporizador);
+  }, [busquedaProducto]);
+  const consulta = busquedaAplicada.trim().toLocaleLowerCase("es");
+  const productosFiltrados = productos.filter((producto) =>
+    producto.activo && [producto.codigo, producto.nombre].some((valor) =>
+      valor.toLocaleLowerCase("es").includes(consulta),
+    ),
+  );
   const [estado, accion, pendiente] = useActionState(registrarIngreso, {
     mensaje: "",
     ok: false,
@@ -52,33 +65,33 @@ export default function RegistroMercaderia({
         <div className="grid grid-cols-2 gap-4 max-[760px]:grid-cols-1">
           <button
             type="button"
-            className={`flex items-center gap-3.5 min-h-[88px] rounded-2xl border p-4 text-left transition-all hover:border-hidro-rojo focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-hidro-azul ${mode === "nuevo" ? "border-hidro-rojo bg-[#fff4f5] shadow-[0_0_0_1px_#d7263d]" : "border-[#dce6e9] bg-white"}`}
+            className={`flex items-center gap-3.5 min-h-[88px] rounded-2xl border p-4 text-left transition-all hover:border-hidro-azul focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-hidro-azul ${mode === "nuevo" ? "border-hidro-azul bg-[#edf5ff] shadow-[0_0_0_1px_#0759bd]" : "border-[#dce6e9] bg-white"}`}
             onClick={() => setMode("nuevo")}
             aria-pressed={mode === "nuevo"}
           >
-            <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-lg text-lg font-bold ${mode === "nuevo" ? "bg-hidro-rojo text-white" : "bg-[#f0f4f7] text-[#4a6375]"}`}>＋</span>
+            <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-lg text-lg font-bold ${mode === "nuevo" ? "bg-hidro-azul text-white" : "bg-[#f0f4f7] text-[#4a6375]"}`}>＋</span>
             <span>
               <strong className="block text-base font-bold text-hidro-texto">Nuevo producto</strong>
               <small className="mt-1 block text-sm leading-5 text-[#526b85]">
-                Agrega un producto al catálogo e ingresa su stock inicial.
+                Agrega un producto al catálogo y registra su cantidad inicial.
               </small>
             </span>
-            <span className={`ml-auto h-4 w-4 shrink-0 rounded-full border bg-white ${mode === "nuevo" ? "border-4 border-hidro-rojo" : "border-[#c4d2d7]"}`} />
+            <span className={`ml-auto h-4 w-4 shrink-0 rounded-full border bg-white ${mode === "nuevo" ? "border-4 border-hidro-azul" : "border-[#c4d2d7]"}`} />
           </button>
           <button
             type="button"
-            className={`flex items-center gap-3.5 min-h-[88px] rounded-2xl border p-4 text-left transition-all hover:border-hidro-rojo focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-hidro-azul ${mode === "existente" ? "border-hidro-rojo bg-[#fff4f5] shadow-[0_0_0_1px_#d7263d]" : "border-[#dce6e9] bg-white"}`}
+            className={`flex items-center gap-3.5 min-h-[88px] rounded-2xl border p-4 text-left transition-all hover:border-hidro-azul focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-hidro-azul ${mode === "existente" ? "border-hidro-azul bg-[#edf5ff] shadow-[0_0_0_1px_#0759bd]" : "border-[#dce6e9] bg-white"}`}
             onClick={() => setMode("existente")}
             aria-pressed={mode === "existente"}
           >
-            <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-lg text-lg font-bold ${mode === "existente" ? "bg-hidro-rojo text-white" : "bg-[#f0f4f7] text-[#4a6375]"}`}>▤</span>
+            <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-lg text-lg font-bold ${mode === "existente" ? "bg-hidro-azul text-white" : "bg-[#f0f4f7] text-[#4a6375]"}`}>▤</span>
             <span>
               <strong className="block text-base font-bold text-hidro-texto">Producto existente</strong>
               <small className="mt-1 block text-sm leading-5 text-[#526b85]">
                 Registra la llegada de más unidades de un producto.
               </small>
             </span>
-            <span className={`ml-auto h-4 w-4 shrink-0 rounded-full border bg-white ${mode === "existente" ? "border-4 border-hidro-rojo" : "border-[#c4d2d7]"}`} />
+            <span className={`ml-auto h-4 w-4 shrink-0 rounded-full border bg-white ${mode === "existente" ? "border-4 border-hidro-azul" : "border-[#c4d2d7]"}`} />
           </button>
         </div>
       </section>
@@ -106,14 +119,14 @@ export default function RegistroMercaderia({
               <input
                 name="name"
                 required
-                placeholder="Ej. Bomba de agua 1 HP"
+                placeholder="Ej. Bomba periférica 1 HP"
               />
             </Field>
             <Field
-              label="Código comercial *"
+              label="Código del producto *"
               hint={
                 codigoSugerido
-                  ? "Código sugerido según el mayor existente. Puedes modificarlo."
+                  ? "Se sugirió un código a partir del mayor registrado. Puedes cambiarlo."
                   : "Aún no hay códigos numéricos: ingresa el primero."
               }
             >
@@ -124,43 +137,81 @@ export default function RegistroMercaderia({
                 placeholder="Ingresa el código"
               />
             </Field>
-            <Field label="Familia *">
-              <input name="family" required placeholder="Ej. Bombas" />
+            <Field label="Familia de productos *">
+              <input name="family" required placeholder="Ej. Bombas o repuestos" />
             </Field>
-            <Field label="Grupo *">
+            <Field label="Grupo de productos *">
               <input
                 name="product_group"
                 required
-                placeholder="Ej. Bombas de agua"
+                placeholder="Ej. Bombas centrífugas"
               />
             </Field>
-            <Field label="Subgrupo *">
+            <Field label="Tipo o subgrupo *">
               <input
                 name="subgroup"
                 required
-                placeholder="Ej. Centrífugas"
+                placeholder="Ej. Bombas centrífugas monoblock"
               />
             </Field>
-            <Field label="Unidad base *">
+            <Field label="Unidad de medida *" hint="Ej.: pieza, metro o litro.">
               <input name="base_unit" required placeholder="Ej. Pieza" />
             </Field>
-            <Field label="Medida">
+            <Field label="Medida o tamaño">
               <input name="size_text" placeholder="Ej. 1/2 pulgadas" />
             </Field>
           </div>
         ) : (
-          <Field label="Producto *">
-            <select name="product_id" required defaultValue="">
+          <div className="grid gap-4">
+          <Field label="Buscar producto" hint="Busca por código de producto o nombre.">
+            <input
+              type="search"
+              value={busquedaProducto}
+              onChange={(event) => { setBusquedaProducto(event.target.value); setProductoSeleccionado(""); }}
+              placeholder="Ej. código o nombre"
+              autoComplete="off"
+            />
+          </Field>
+          {busquedaProducto.trim() && !productoSeleccionado && (
+            <div className="rounded-xl border border-[#dce6f0] bg-[#f7faff] p-3" aria-live="polite">
+              {busquedaProducto !== busquedaAplicada ? (
+                <p className="p-2 text-sm text-[#526b85]">Buscando productos…</p>
+              ) : productosFiltrados.length === 0 ? (
+                <p className="p-2 text-sm text-[#526b85]">No encontramos productos activos con ese código o nombre.</p>
+              ) : (
+                <>
+                  <p className="mb-2 px-2 text-sm font-semibold text-[#526b85]">Selecciona un producto</p>
+                  <ul className="max-h-60 overflow-y-auto">
+                    {productosFiltrados.slice(0, 30).map((producto) => (
+                      <li key={producto.id}>
+                        <button
+                          type="button"
+                          onClick={() => setProductoSeleccionado(producto.id)}
+                          className="flex min-h-11 w-full flex-col items-start rounded-lg px-3 py-2 text-left text-sm text-hidro-texto hover:bg-[#eaf2ff] focus-visible:outline-2 focus-visible:outline-hidro-azul"
+                        >
+                          <span className="font-semibold">{producto.nombre}</span>
+                          <span className="text-xs text-[#526b85]">Código {producto.codigo || "Sin código"}{producto.detalle ? ` · ${producto.detalle}` : ""}</span>
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                  {productosFiltrados.length > 30 && <p className="mt-2 px-2 text-xs text-[#526b85]">Mostrando 30 coincidencias. Escribe más para precisar la búsqueda.</p>}
+                </>
+              )}
+            </div>
+          )}
+          <Field label="Producto *" hint={productosFiltrados.length === 0 ? "No encontramos productos activos con ese código o nombre." : undefined}>
+            <select name="product_id" required disabled={busquedaProducto !== busquedaAplicada} value={productoSeleccionado} onChange={(event) => setProductoSeleccionado(event.target.value)}>
               <option value="">Selecciona un producto</option>
-              {productos
-                .filter((p) => p.activo)
+              {productosFiltrados
                 .map((p) => (
                   <option key={p.id} value={p.id}>
-                    {p.codigo} · {p.nombre} · {p.detalle}
+                    {p.codigo || "Sin código"} · {p.nombre}{p.detalle ? ` · ${p.detalle}` : ""}
                   </option>
                 ))}
             </select>
           </Field>
+          </div>
         )}
 
         <div className="my-6 border-t border-[#edf1f3]" />
@@ -196,7 +247,7 @@ export default function RegistroMercaderia({
               ))}
             </select>
           </Field>
-          <Field label="Costo por unidad base (Bs) *">
+          <Field label="Costo de compra por unidad (Bs) *" hint="Costo por cada unidad de medida del producto.">
             <input
               name="unit_cost_base"
               type="number"
@@ -207,8 +258,8 @@ export default function RegistroMercaderia({
             />
           </Field>
           <Field
-            label="Precio de almacén por unidad base (Bs)"
-            hint="Opcional; si se indica, actualiza el precio vigente."
+            label="Precio de almacén por unidad (Bs)"
+            hint="Opcional; si se indica, actualiza el precio de almacén vigente usado para los traspasos."
           >
             <input
               name="warehouse_price"
@@ -218,7 +269,7 @@ export default function RegistroMercaderia({
               placeholder="0,00"
             />
           </Field>
-          <Field label="Referencia">
+          <Field label="Número de comprobante o referencia">
             <input
               name="reference"
               placeholder="Ej. Número de comprobante"
@@ -228,8 +279,8 @@ export default function RegistroMercaderia({
 
         <div className="mt-4 grid grid-cols-2 gap-x-5 gap-y-[19px] max-[760px]:grid-cols-1">
           <Field
-            label="Precio público por unidad (Bs)"
-            hint="Opcional; actualiza el precio de venta vigente."
+            label="Precio al público por unidad (Bs)"
+            hint="Opcional; actualiza el precio de venta al público vigente."
           >
             <input
               name="public_price"
@@ -240,8 +291,8 @@ export default function RegistroMercaderia({
             />
           </Field>
           <Field
-            label="Precio mayorista por unidad (Bs)"
-            hint="Opcional; actualiza el precio mayorista vigente."
+            label="Precio al por mayor por unidad (Bs)"
+            hint="Opcional; actualiza el precio de venta al por mayor vigente."
           >
             <input
               name="wholesale_price"
@@ -256,9 +307,9 @@ export default function RegistroMercaderia({
         <div className="mt-7 flex items-center justify-between border-t border-[#edf1f3] pt-5 text-sm text-[#526b85] max-[760px]:flex-col max-[760px]:items-start max-[760px]:gap-3">
           <span>* Campos obligatorios</span>
           <button
-            className="min-h-12 rounded-xl border-0 bg-hidro-rojo px-5 py-3 text-sm font-bold text-white hover:bg-hidro-rojo-oscuro focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-hidro-azul disabled:opacity-50 max-[760px]:w-full [&_span]:ml-[15px]"
+            className="min-h-12 rounded-xl border-0 bg-hidro-azul px-5 py-3 text-sm font-bold text-white hover:bg-[#064492] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-hidro-azul disabled:opacity-50 max-[760px]:w-full [&_span]:ml-[15px]"
             type="submit"
-            disabled={pendiente || ubicaciones.length === 0}
+            disabled={pendiente || ubicaciones.length === 0 || (mode === "existente" && busquedaProducto !== busquedaAplicada)}
           >
             {pendiente ? "Guardando…" : "Registrar ingreso"} <span>→</span>
           </button>

@@ -27,7 +27,7 @@ export default function FormularioPrecios({ productos: productosDb }: { producto
           <input name="wholesale" type="number" min="0" step="0.0001" placeholder="0.00" />
         </label>
         <div className="flex items-end">
-          <button type="submit" className="min-h-12 rounded-xl border-0 bg-hidro-rojo px-5 py-3 text-sm font-bold text-white hover:bg-hidro-rojo-oscuro max-[760px]:w-full focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-hidro-azul disabled:opacity-50" disabled={guardando}>
+          <button type="submit" className="min-h-12 rounded-xl border-0 bg-hidro-azul px-5 py-3 text-sm font-bold text-white hover:bg-[#064492] max-[760px]:w-full focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-hidro-azul disabled:opacity-50" disabled={guardando}>
             {guardando ? "Guardando…" : "Guardar precios"}
           </button>
         </div>

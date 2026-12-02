@@ -21,7 +21,7 @@ export default function ListaProductosVenta() {
                 <strong>{p.nombre}</strong>
                 <small>{p.codigo} · {p.detalle} · {l.tipo === "public" ? "Público" : "Mayorista"}</small>
               </div>
-              <div className="flex items-center gap-2.5 text-xs text-[#526b85] max-[420px]:w-full max-[420px]:justify-between [&_button]:border-0 [&_button]:bg-transparent [&_button]:min-h-11 [&_button]:min-w-11 [&_button]:rounded-lg [&_button]:text-[21px] [&_button]:focus-visible:outline-2 [&_button]:focus-visible:outline-hidro-rojo [&_button]:text-[#a64a59] [&_button]:hover:text-[#c52d43] [&_strong]:text-[#244a75]">
+              <div className="flex items-center gap-2.5 text-xs text-[#526b85] max-[420px]:w-full max-[420px]:justify-between [&_button]:border-0 [&_button]:bg-transparent [&_button]:min-h-11 [&_button]:min-w-11 [&_button]:rounded-lg [&_button]:text-[21px] [&_button]:focus-visible:outline-2 [&_button]:focus-visible:outline-hidro-azul [&_button]:text-[#a64a59] [&_button]:hover:text-[#c52d43] [&_strong]:text-[#244a75]">
                 <span>{l.cantidad} × Bs {dinero.format(Number(l.precio))}</span>
                 <strong>Bs {dinero.format(l.cantidad * Number(l.precio))}</strong>
                 <button

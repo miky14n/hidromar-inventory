@@ -10,7 +10,7 @@ export default function ControlCaja() {
     <section className="mb-5 rounded-2xl border border-[#dce6f0] bg-hidro-superficie p-7 shadow-[0_8px_28px_#173c6810] max-[760px]:p-5 [&_p]:text-xs">
       <div>
         <div className="mb-[22px] flex items-center gap-3.5 [&_h2]:m-0 [&_h2]:text-lg [&_h2]:font-bold [&_p]:m-0 [&_p]:text-xs [&_p]:text-[#526b85]">
-          <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[#ffeaed] text-sm font-bold text-hidro-rojo">01</div>
+          <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[#ffeaed] text-sm font-bold text-hidro-azul">01</div>
           <div>
             <h2>Selecciona una tienda</h2>
             <p>Consulta el estado de su caja.</p>
@@ -29,7 +29,7 @@ export default function ControlCaja() {
         {tienda && !tienda.sesionId && (
           <div className="mt-7 border-t border-[#eaf0f6] pt-[22px]">
             <div className="mb-[22px] flex items-center gap-3.5 [&_h2]:m-0 [&_h2]:text-lg [&_h2]:font-bold [&_p]:m-0 [&_p]:text-xs [&_p]:text-[#526b85]">
-              <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[#ffeaed] text-sm font-bold text-hidro-rojo">02</div>
+              <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[#ffeaed] text-sm font-bold text-hidro-azul">02</div>
               <div>
                 <h2>Abrir caja</h2>
                 <p>Registra el efectivo disponible al comenzar.</p>
@@ -48,7 +48,7 @@ export default function ControlCaja() {
             </label>
             <button
               type="button"
-              className="mt-4 rounded-[7px] border-0 bg-hidro-rojo px-[18px] py-[13px] text-sm font-bold text-white hover:bg-hidro-rojo-oscuro focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[#e51937] disabled:opacity-50"
+              className="mt-4 rounded-[7px] border-0 bg-hidro-azul px-[18px] py-[13px] text-sm font-bold text-white hover:bg-[#064492] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-hidro-azul disabled:opacity-50"
               disabled={pendiente || inicial.trim() === ""}
               onClick={abrir}
             >
@@ -60,7 +60,7 @@ export default function ControlCaja() {
         {tienda?.sesionId && (
           <div className="mt-7 border-t border-[#eaf0f6] pt-[22px]">
             <div className="mb-[22px] flex items-center gap-3.5 [&_h2]:m-0 [&_h2]:text-lg [&_h2]:font-bold [&_p]:m-0 [&_p]:text-xs [&_p]:text-[#526b85]">
-              <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[#ffeaed] text-sm font-bold text-hidro-rojo">02</div>
+              <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[#ffeaed] text-sm font-bold text-hidro-azul">02</div>
               <div>
                 <h2>Cerrar caja</h2>
                 <p>Cuenta el efectivo y registra el monto encontrado.</p>
@@ -84,7 +84,7 @@ export default function ControlCaja() {
             )}
             <button
               type="button"
-              className="mt-4 rounded-[7px] border-0 bg-hidro-rojo px-[18px] py-[13px] text-sm font-bold text-white hover:bg-hidro-rojo-oscuro focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[#e51937] disabled:opacity-50"
+              className="mt-4 rounded-[7px] border-0 bg-hidro-azul px-[18px] py-[13px] text-sm font-bold text-white hover:bg-[#064492] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-hidro-azul disabled:opacity-50"
               disabled={pendiente || conteo === null}
               onClick={() => setConfirmando(true)}
             >

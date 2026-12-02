@@ -1,7 +1,6 @@
 "use client";
 import { useDatos } from "@/lib/api/useDatos";
 import type { DatosCaja } from "@/lib/tipos/respuestas";
-import Navegacion from "@/components/Navegacion";
 import ContextoCaja from "@/lib/caja/contexto";
 import ControlCaja from "@/components/ControlCaja";
 import ResumenCaja from "@/components/ResumenCaja";
@@ -13,10 +12,10 @@ export default function CajaPage() {
   const { datos, error } = useDatos<DatosCaja>("/api/caja");
   if (error) return <main className="m-auto max-w-[1100px] px-[6%] pb-8 pt-[42px] max-[760px]:px-5 max-[760px]:py-[30px] max-[420px]:px-3.5 max-[420px]:py-6" role="alert">{error}</main>;
   if (!datos) return <main className="m-auto max-w-[1100px] px-[6%] pb-8 pt-[42px] max-[760px]:px-5 max-[760px]:py-[30px] max-[420px]:px-3.5 max-[420px]:py-6" aria-live="polite">Cargando información…</main>;
-  const { permisos, tiendas, historial } = datos;
+  const { tiendas, historial } = datos;
   return (
     <div className="flex min-h-screen max-[760px]:flex-col">
-      <Navegacion actual="caja" permisos={permisos} />
+
       <main className="min-w-0 flex-1 bg-[#f2f6fa]">
         <header className="flex min-h-16 items-center justify-between border-b border-[#dce6f0] bg-white px-[6%] text-sm text-[#526b85] [&_strong]:font-bold [&_strong]:text-[#0759bd] max-[760px]:min-h-14 max-[760px]:px-5">
           <span>
@@ -28,7 +27,7 @@ export default function CajaPage() {
         <div className="m-auto max-w-[1220px] px-[6%] pb-8 pt-[38px] max-[760px]:px-5 max-[760px]:py-[26px] max-[420px]:px-3.5 max-[420px]:py-6">
           <div className="mb-6 flex items-end justify-between gap-5 max-[760px]:flex-col max-[760px]:items-start max-[760px]:gap-4 [&_h1]:mb-1.5 [&_h1]:mt-3 [&_h1]:text-[36px] [&_h1]:font-black [&_h1]:tracking-[-.035em] max-[760px]:[&_h1]:text-[28px] [&_p]:text-sm [&_p]:leading-[1.55] [&_p]:text-[#526b85]">
             <div>
-              <div className="flex items-center gap-2 text-xs font-bold tracking-[.15em] text-hidro-rojo [&>span]:h-[7px] [&>span]:w-[7px] [&>span]:rounded-full [&>span]:bg-[#e51937]">
+              <div className="flex items-center gap-2 text-xs font-bold tracking-[.15em] text-hidro-azul [&>span]:h-[7px] [&>span]:w-[7px] [&>span]:rounded-full [&>span]:bg-[#e51937]">
                 <span /> CONTROL DE EFECTIVO
               </div>
               <h1>Caja</h1>

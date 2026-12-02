@@ -3,6 +3,11 @@ import { getDb, getPool } from "@/app/api/_lib/db";
 import type { RepositorioVenta, TransaccionVenta } from "./dominio";
 
 export const repositorioVentaNeon: RepositorioVenta = {
+  async tiendaHabitual(perfilId) {
+    const sql = getDb();
+    const filas = await sql`SELECT l.id::text AS id FROM app_user a JOIN location l ON l.id=a.preferred_store_id WHERE a.id=${perfilId}::bigint AND a.role='seller' AND a.active AND l.active AND l.location_type='store'`;
+    return filas[0]?.id as string | undefined ?? null;
+  },
   async transaccion<T>(operacion: (tx: TransaccionVenta) => Promise<T>): Promise<T> {
     const pool = getPool();
     let client;

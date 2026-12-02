@@ -8,7 +8,7 @@ export default function ResumenCaja() {
   const { tienda, esperado } = useCaja();
   return (
     <aside className="mb-5 rounded-2xl border border-[#dce6f0] bg-hidro-superficie p-6 shadow-[0_8px_28px_#173c6810] max-[760px]:p-5 max-[760px]:text-left [&_p]:text-xs">
-      <span className="text-xs font-bold tracking-[.12em] text-hidro-rojo">ESTADO DE TU CAJA</span>
+      <span className="text-xs font-bold tracking-[.12em] text-hidro-azul">ESTADO DE TU CAJA</span>
       <h2 className="my-[10px_20px] text-[17px] font-bold">
         {!tienda ? "Selecciona una tienda" : tienda.sesionId ? "Caja abierta" : "Caja cerrada"}
       </h2>
