@@ -2,6 +2,7 @@
 
 import { useActionState, useEffect, useState, type ReactNode } from "react";
 import type { Producto, Ubicacion } from "@/lib/tipos/inventario";
+import type { PrecioIngreso } from "@/lib/tipos/respuestas";
 import { registrarIngreso } from "@/lib/api/ingresos";
 
 type Mode = "nuevo" | "existente";
@@ -28,26 +29,47 @@ export default function RegistroMercaderia({
   codigoSugerido = null,
   productos,
   ubicaciones,
+  precios,
 }: {
   codigoSugerido?: string | null;
   productos: Producto[];
   ubicaciones: Ubicacion[];
+  precios: PrecioIngreso[];
 }) {
   const [mode, setMode] = useState<Mode>("nuevo");
   const [busquedaProducto, setBusquedaProducto] = useState("");
   const [busquedaAplicada, setBusquedaAplicada] = useState("");
   const [productoSeleccionado, setProductoSeleccionado] = useState("");
+  const [preciosIniciales, setPreciosIniciales] = useState<Record<string, string>>({});
+  function seleccionarProducto(id: string) {
+    setProductoSeleccionado(id);
+    const campos: Record<string, string> = { warehouse: "warehouse_price", public: "public_price", wholesale: "wholesale_price" };
+    setPreciosIniciales(Object.fromEntries(precios.filter((precio) => precio.productoId === id && campos[precio.tipo]).map((precio) => [campos[precio.tipo], precio.precio])));
+  }
   useEffect(() => {
     const temporizador = window.setTimeout(() => setBusquedaAplicada(busquedaProducto), 300);
     return () => window.clearTimeout(temporizador);
   }, [busquedaProducto]);
   const consulta = busquedaAplicada.trim().toLocaleLowerCase("es");
   const productosFiltrados = productos.filter((producto) =>
-    producto.activo && [producto.codigo, producto.nombre].some((valor) =>
+    producto.activo && [producto.codigo, producto.nombre, producto.detalle].some((valor) =>
       valor.toLocaleLowerCase("es").includes(consulta),
     ),
   );
-  const [estado, accion, pendiente] = useActionState(registrarIngreso, {
+  const [estado, accion, pendiente] = useActionState(async (anterior: { mensaje: string; ok: boolean }, datos: FormData) => {
+    if (mode === "existente") {
+      for (const campo of ["warehouse_price", "public_price", "wholesale_price"]) {
+        if (String(datos.get(campo) ?? "") === (preciosIniciales[campo] ?? "")) datos.delete(campo);
+      }
+    }
+    const resultado = await registrarIngreso(anterior, datos);
+    if (resultado.ok && mode === "existente") {
+      setProductoSeleccionado("");
+      setBusquedaProducto("");
+      setPreciosIniciales({});
+    }
+    return resultado;
+  }, {
     mensaje: "",
     ok: false,
   });
@@ -163,11 +185,11 @@ export default function RegistroMercaderia({
           </div>
         ) : (
           <div className="grid gap-4">
-          <Field label="Buscar producto" hint="Busca por código de producto o nombre.">
+          <Field label="Buscar producto" hint="Busca por código, nombre o característica.">
             <input
               type="search"
               value={busquedaProducto}
-              onChange={(event) => { setBusquedaProducto(event.target.value); setProductoSeleccionado(""); }}
+              onChange={(event) => { setBusquedaProducto(event.target.value); seleccionarProducto(""); }}
               placeholder="Ej. código o nombre"
               autoComplete="off"
             />
@@ -186,11 +208,12 @@ export default function RegistroMercaderia({
                       <li key={producto.id}>
                         <button
                           type="button"
-                          onClick={() => setProductoSeleccionado(producto.id)}
-                          className="flex min-h-11 w-full flex-col items-start rounded-lg px-3 py-2 text-left text-sm text-hidro-texto hover:bg-[#eaf2ff] focus-visible:outline-2 focus-visible:outline-hidro-azul"
+                          onClick={() => seleccionarProducto(producto.id)}
+                          className="flex min-h-11 w-full flex-col items-start rounded-lg px-3 py-2 text-left text-sm text-hidro-texto hover:bg-[#eaf2ff] focus-visible:outline-2 focus-visible:outline-hidro-azul disabled:cursor-not-allowed disabled:opacity-60"
                         >
                           <span className="font-semibold">{producto.nombre}</span>
                           <span className="text-xs text-[#526b85]">Código {producto.codigo || "Sin código"}{producto.detalle ? ` · ${producto.detalle}` : ""}</span>
+                          {!producto.unidad && <span className="text-xs text-amber-800">Unidad de medida pendiente</span>}
                         </button>
                       </li>
                     ))}
@@ -201,16 +224,24 @@ export default function RegistroMercaderia({
             </div>
           )}
           <Field label="Producto *" hint={productosFiltrados.length === 0 ? "No encontramos productos activos con ese código o nombre." : undefined}>
-            <select name="product_id" required disabled={busquedaProducto !== busquedaAplicada} value={productoSeleccionado} onChange={(event) => setProductoSeleccionado(event.target.value)}>
+            <select name="product_id" required disabled={busquedaProducto !== busquedaAplicada} value={productoSeleccionado} onChange={(event) => seleccionarProducto(event.target.value)}>
               <option value="">Selecciona un producto</option>
               {productosFiltrados
                 .map((p) => (
                   <option key={p.id} value={p.id}>
-                    {p.codigo || "Sin código"} · {p.nombre}{p.detalle ? ` · ${p.detalle}` : ""}
+                    {p.codigo || "Sin código"} · {p.nombre}{p.detalle ? ` · ${p.detalle}` : ""}{!p.unidad ? " · Unidad pendiente" : ""}
                   </option>
                 ))}
             </select>
           </Field>
+          {productoSeleccionado && !productos.find((p) => p.id === productoSeleccionado)?.unidad && (
+            <Field label="Unidad de medida *" hint="Confirma la unidad que corresponde a las cantidades registradas, por ejemplo pieza, metro o litro.">
+              <input name="base_unit" required maxLength={150} placeholder="Ej. Pieza" />
+            </Field>
+          )}
+          {productoSeleccionado && productos.find((p) => p.id === productoSeleccionado)?.unidad && (
+            <p className="text-sm text-[#526b85]">Unidad de medida: <strong>{productos.find((p) => p.id === productoSeleccionado)?.unidad}</strong></p>
+          )}
           </div>
         )}
 
@@ -259,14 +290,16 @@ export default function RegistroMercaderia({
           </Field>
           <Field
             label="Precio de almacén por unidad (Bs)"
-            hint="Opcional; si se indica, actualiza el precio de almacén vigente usado para los traspasos."
+            hint="Muestra el precio vigente. Puedes cambiarlo; dejarlo vacío conserva el precio actual."
           >
             <input
               name="warehouse_price"
+              key={`${mode}-${productoSeleccionado}-warehouse`}
+              defaultValue={mode === "existente" ? preciosIniciales.warehouse_price ?? "" : ""}
               type="number"
               min="0"
               step="0.0001"
-              placeholder="0,00"
+              placeholder="Sin precio registrado"
             />
           </Field>
           <Field label="Número de comprobante o referencia">
@@ -280,26 +313,30 @@ export default function RegistroMercaderia({
         <div className="mt-4 grid grid-cols-2 gap-x-5 gap-y-[19px] max-[760px]:grid-cols-1">
           <Field
             label="Precio al público por unidad (Bs)"
-            hint="Opcional; actualiza el precio de venta al público vigente."
+            hint="Muestra el precio vigente. Puedes cambiarlo; dejarlo vacío conserva el precio actual."
           >
             <input
               name="public_price"
+              key={`${mode}-${productoSeleccionado}-public`}
+              defaultValue={mode === "existente" ? preciosIniciales.public_price ?? "" : ""}
               type="number"
               min="0"
               step="0.0001"
-              placeholder="0,00"
+              placeholder="Sin precio registrado"
             />
           </Field>
           <Field
             label="Precio al por mayor por unidad (Bs)"
-            hint="Opcional; actualiza el precio de venta al por mayor vigente."
+            hint="Muestra el precio vigente. Puedes cambiarlo; dejarlo vacío conserva el precio actual."
           >
             <input
               name="wholesale_price"
+              key={`${mode}-${productoSeleccionado}-wholesale`}
+              defaultValue={mode === "existente" ? preciosIniciales.wholesale_price ?? "" : ""}
               type="number"
               min="0"
               step="0.0001"
-              placeholder="0,00"
+              placeholder="Sin precio registrado"
             />
           </Field>
         </div>

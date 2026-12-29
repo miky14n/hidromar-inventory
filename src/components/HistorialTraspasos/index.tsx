@@ -65,7 +65,7 @@ export default function HistorialTraspasos({ registrosIniciales: registros }: { 
         </div>
 
         <div className="mb-4 flex items-center gap-3 max-[760px]:flex-col">
-          <label className="relative flex flex-1 items-center max-[760px]:w-full [&_svg]:absolute [&_svg]:left-3.5 [&_svg]:h-[18px] [&_svg]:w-[18px] [&_svg]:text-[#8fa3ba] [&_input]:h-[46px] [&_input]:w-full [&_input]:rounded-[9px] [&_input]:border [&_input]:border-[#d9e5f1] [&_input]:bg-white [&_input]:pl-11 [&_input]:pr-3 [&_input]:text-[13px] [&_input]:text-[#1b3d64] [&_input]:outline-none [&_input::placeholder]:text-[#9bb0c4] [&_input:focus]:border-[#0759bd] [&_input:focus]:shadow-[0_0_0_3px_#0759bd1b]">
+          <label className="relative flex flex-1 items-center max-[760px]:w-full [&_svg]:absolute [&_svg]:left-3.5 [&_svg]:h-[18px] [&_svg]:w-[18px] [&_svg]:text-[#8fa3ba] [&_input]:h-[46px] [&_input]:w-full [&_input]:rounded-[9px] [&_input]:border [&_input]:border-[#d9e5f1] [&_input]:bg-white [&_input]:pl-11 [&_input]:pr-3 [&_input]:text-base [&_input]:text-[#1b3d64] [&_input]:outline-none [&_input::placeholder]:text-[#9bb0c4] [&_input:focus]:border-[#0759bd] [&_input:focus]:shadow-[0_0_0_3px_#0759bd1b]">
             <span className="sr-only">Buscar traspasos</span>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
               <circle cx="10.5" cy="10.5" r="6.5" />
@@ -73,7 +73,7 @@ export default function HistorialTraspasos({ registrosIniciales: registros }: { 
             </svg>
             <input type="search" placeholder="Buscar por número, ubicación o producto..." value={busqueda} onChange={(event) => setBusqueda(event.target.value)} />
           </label>
-          <label className="relative flex items-center max-[760px]:w-full [&_svg]:absolute [&_svg]:left-3.5 [&_svg]:h-[18px] [&_svg]:w-[18px] [&_svg]:text-[#8fa3ba] [&_select]:h-[46px] [&_select]:min-w-[230px] [&_select]:rounded-[9px] [&_select]:border [&_select]:border-[#d9e5f1] [&_select]:bg-white [&_select]:pl-11 [&_select]:pr-8 [&_select]:text-[13px] [&_select]:text-[#1b3d64] [&_select]:outline-none [&_select:focus]:border-[#0759bd] max-[760px]:[&_select]:w-full">
+          <label className="relative flex items-center max-[760px]:w-full [&_svg]:absolute [&_svg]:left-3.5 [&_svg]:h-[18px] [&_svg]:w-[18px] [&_svg]:text-[#8fa3ba] [&_select]:h-[46px] [&_select]:min-w-[230px] [&_select]:rounded-[9px] [&_select]:border [&_select]:border-[#d9e5f1] [&_select]:bg-white [&_select]:pl-11 [&_select]:pr-8 [&_select]:text-base [&_select]:text-[#1b3d64] [&_select]:outline-none [&_select:focus]:border-[#0759bd] max-[760px]:[&_select]:w-full">
             <span className="sr-only">Filtrar por estado</span>
             <select value={estado} onChange={(event) => setEstado(event.target.value)}>
               <option value="todos">Todos los estados</option>
@@ -156,7 +156,7 @@ export default function HistorialTraspasos({ registrosIniciales: registros }: { 
 
       {seleccionado && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-4" onClick={() => setSeleccion(null)}>
-          <div ref={dialogo} className="w-full max-w-[460px] rounded-2xl bg-white p-7 text-center shadow-[0_20px_45px_#00000030]" role="dialog" aria-modal="true" aria-labelledby="history-dialog-title" onClick={(event) => event.stopPropagation()}>
+          <div ref={dialogo} className="max-h-[calc(100dvh-2rem)] w-full max-w-[460px] overflow-y-auto overscroll-contain rounded-2xl bg-white p-7 text-center shadow-[0_20px_45px_#00000030] max-[480px]:p-5" role="dialog" aria-modal="true" aria-labelledby="history-dialog-title" onClick={(event) => event.stopPropagation()}>
             <span className="mx-auto grid h-12 w-12 place-items-center rounded-full bg-[#e6f8ee] text-xl font-bold text-[#1c7b48]">✓</span>
             <h2 id="history-dialog-title" className="mb-2 mt-3.5 text-xl font-bold">Confirmar recepción</h2>
             <p className="text-sm leading-6 text-[#526b85]">¿Confirmas la recepción de <strong>{seleccionado.id}</strong> en <strong>{seleccionado.destino}</strong>?</p>

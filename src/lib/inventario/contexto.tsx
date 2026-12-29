@@ -6,14 +6,21 @@ function useEstado({ productos: productosDemo, ubicaciones: ubicacionesDemo, exi
   const [busqueda, setBusqueda] = useState("");
   const [ubicacion, setUbicacion] = useState("todas");
   const texto = busqueda.trim().toLocaleLowerCase("es");
+  const saldosPorProducto = new Map<string, Existencia[]>();
+  for (const saldo of existenciasDemo) {
+    if (ubicacion !== "todas" && saldo.ubicacionId !== ubicacion) continue;
+    const saldos = saldosPorProducto.get(saldo.productoId) ?? [];
+    saldos.push(saldo);
+    saldosPorProducto.set(saldo.productoId, saldos);
+  }
   const productos = productosDemo.flatMap((producto) => {
-    const coincide = [producto.codigo, producto.nombre, producto.detalle].some((campo) => campo.toLocaleLowerCase("es").includes(texto));
-    const saldos = existenciasDemo.filter((saldo) => saldo.productoId === producto.id && (ubicacion === "todas" || saldo.ubicacionId === ubicacion));
-    if (!coincide || saldos.length === 0) return [];
+    const coincide = [producto.codigo, producto.nombre, producto.detalle, producto.grupo, producto.subgrupo ?? ""].some((campo) => campo.toLocaleLowerCase("es").includes(texto));
+    const saldos = saldosPorProducto.get(producto.id) ?? [];
+    if (!coincide || (saldos.length === 0 && ubicacion !== "todas")) return [];
     return [{ producto, saldos, total: saldos.reduce((suma, saldo) => suma + saldo.cantidad, 0) }];
   });
   const nombreUbicacion = ubicacionesDemo.find((item) => item.id === ubicacion)?.nombre;
-  const sinExistencias = productos.filter(({ total }) => total === 0).length;
+  const sinExistencias = productos.filter(({ producto, saldos, total }) => producto.unidad && saldos.length > 0 && total === 0).length;
   const lugaresVisibles = new Set(productos.flatMap(({ saldos }) => saldos.map((saldo) => saldo.ubicacionId))).size;
 
   return { busqueda, setBusqueda, ubicacion, setUbicacion, productos, ubicacionesDemo, nombreUbicacion, sinExistencias, lugaresVisibles };

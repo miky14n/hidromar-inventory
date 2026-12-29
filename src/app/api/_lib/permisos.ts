@@ -3,6 +3,7 @@ import { roles, type Rol, type Permiso } from "@/lib/tipos/permisos";
 const vendedor: readonly Permiso[] = [
   "panel:ver",
   "facturas:avisos",
+  "facturas:crear",
   "productos:ver",
   "inventario:ver",
   "ventas:registrar",
@@ -39,6 +40,7 @@ const todos: Permiso[] = [
   "gastos:gestionar",
   "reportes:financieros",
   "facturas:gestionar",
+  "facturas:crear",
   "facturas:avisos",
   "usuarios:crear",
   "usuarios:gestionar",

@@ -55,7 +55,7 @@ export default function SelectorProducto({
       )?.cantidad ?? 0;
     if (
       !precio ||
-      !productos.some((p) => p.id === producto && p.activo) ||
+      !productos.some((p) => p.id === producto && p.activo && p.unidad) ||
       lineas.some((l) => l.productoId === producto) ||
       !Number.isSafeInteger(unidades) ||
       unidades < 1 ||
@@ -127,6 +127,8 @@ export default function SelectorProducto({
                   ? "Selecciona una tienda"
                   : agregado
                   ? "Ya está en la venta"
+                  : !p.unidad
+                  ? "Unidad de medida pendiente"
                   : saldo <= 0
                   ? "Sin existencias en esta tienda"
                   : !precio
@@ -137,7 +139,7 @@ export default function SelectorProducto({
                     type="button"
                     key={p.id}
                     className="flex w-full items-center justify-between gap-3 border-b border-[#edf2f7] bg-white p-[12px_14px] text-left text-[#244a75] last:border-b-0 hover:not-disabled:bg-[#eaf4ff] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#0759bd] disabled:cursor-not-allowed disabled:bg-[#f8fafc] disabled:text-[#8495a7] max-[480px]:flex-col max-[480px]:items-start [&_small]:mt-1 [&_small]:block [&_small]:text-[11px] [&_strong]:block [&_strong]:text-[13px]"
-                    disabled={!tienda || agregado || saldo <= 0 || !precio}
+                    disabled={!tienda || agregado || !p.unidad || saldo <= 0 || !precio}
                     aria-pressed={false}
                     onClick={() => {
                       setProducto(p.id);

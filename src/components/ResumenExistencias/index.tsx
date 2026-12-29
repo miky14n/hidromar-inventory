@@ -4,7 +4,7 @@ import { useExistencias } from "@/lib/inventario/contexto";
 export default function ResumenExistencias() {
   const { productos, sinExistencias, lugaresVisibles } = useExistencias();
   const indicadores = [
-    { numero: "01", titulo: "Productos mostrados", valor: productos.length, detalle: "En los resultados" },
+    { numero: "01", titulo: "Productos encontrados", valor: productos.length, detalle: "Según los filtros" },
     { numero: "02", titulo: "Ubicaciones", valor: lugaresVisibles, detalle: "Con registros visibles" },
     { numero: "03", titulo: "Sin existencias", valor: sinExistencias, detalle: "Productos con saldo cero" },
   ];

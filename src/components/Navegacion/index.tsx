@@ -41,7 +41,7 @@ function MenuNavegacion({ actual }: { actual: Seccion }) {
     { id: "reportes" as const, href: "/reportes", titulo: "Reportes", detalle: "Ventas e inventario" },
     { id: "usuarios" as const, href: "/usuarios", titulo: "Usuarios", detalle: "Accesos y roles" },
   ];
-  const visibles = datos ? enlaces.filter((enlace) => (enlace.id !== "ingresos" || permisos.includes("ingresos:gestionar")) && (enlace.id !== "reportes" || permisos.includes("reportes:financieros")) && (enlace.id !== "usuarios" || permisos.includes("usuarios:crear")) && (enlace.id !== "facturas" || permisos.includes("facturas:gestionar"))) : [];
+  const visibles = datos ? enlaces.filter((enlace) => (enlace.id !== "ingresos" || permisos.includes("ingresos:gestionar")) && (enlace.id !== "reportes" || permisos.includes("reportes:financieros")) && (enlace.id !== "usuarios" || permisos.includes("usuarios:crear")) && (enlace.id !== "facturas" || permisos.includes("facturas:crear"))) : [];
   const grupos = [
     { titulo: "GENERAL", ids: ["inicio"] },
     { titulo: "OPERACIÓN", ids: ["ventas", "caja", "traspasos"] },

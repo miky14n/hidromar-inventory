@@ -23,6 +23,12 @@ export default function AvisoFacturas() {
   const ventana = useRef<HTMLElement>(null);
   const arrastre = useRef<{ id: number; dx: number; dy: number } | null>(null);
   useEffect(() => {
+    const frame = window.requestAnimationFrame(() => {
+      if (window.matchMedia("(max-width: 760px)").matches) setMinimizado(true);
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, []);
+  useEffect(() => {
     let controlador: AbortController;
     function actualizar() {
       controlador?.abort();

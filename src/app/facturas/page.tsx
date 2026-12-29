@@ -71,7 +71,7 @@ export default function FacturasPage() {
               recordatorio.
             </p>
           </div>
-          <div className="grid items-start gap-5 lg:grid-cols-[minmax(280px,.8fr)_minmax(0,1.2fr)]">
+          <div className={`grid items-start gap-5 ${datos.permisos.includes("facturas:gestionar") ? "lg:grid-cols-[minmax(280px,.8fr)_minmax(0,1.2fr)]" : "max-w-2xl"}`}>
             <section className="overflow-hidden rounded-[22px] border border-[#dce6f0] bg-white shadow-[0_8px_28px_#123b680a]">
               <div className="border-b border-[#dce6f0] bg-[#f7faff] px-6 py-5 max-[600px]:px-5">
                 <p className="text-[11px] font-bold tracking-[.12em] text-hidro-azul">
@@ -119,7 +119,7 @@ export default function FacturasPage() {
                 </button>
               </form>
             </section>
-            <section className="overflow-hidden rounded-[22px] border border-[#dce6f0] bg-white shadow-[0_8px_28px_#123b680a]">
+            {datos.permisos.includes("facturas:gestionar") && <section className="overflow-hidden rounded-[22px] border border-[#dce6f0] bg-white shadow-[0_8px_28px_#123b680a]">
               <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[#dce6f0] px-6 py-5 max-[600px]:px-5">
                 <div>
                   <p className="text-[11px] font-bold tracking-[.12em] text-hidro-azul">
@@ -179,7 +179,7 @@ export default function FacturasPage() {
                   ))
                 )}
               </div>
-            </section>
+            </section>}
           </div>
         </div>
       </main>

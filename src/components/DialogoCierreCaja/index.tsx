@@ -11,7 +11,7 @@ export default function DialogoCierreCaja() {
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-4" onClick={() => setConfirmando(false)}>
       <div
-        className="w-full max-w-[460px] rounded-2xl bg-white p-7 text-center shadow-[0_20px_45px_#00000030]"
+        className="max-h-[calc(100dvh-2rem)] w-full max-w-[460px] overflow-y-auto overscroll-contain rounded-2xl bg-white p-7 text-center shadow-[0_20px_45px_#00000030] max-[480px]:p-5"
         role="dialog"
         aria-modal="true"
         aria-labelledby="caja-confirmacion"

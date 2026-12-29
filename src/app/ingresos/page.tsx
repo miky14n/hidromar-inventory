@@ -8,7 +8,7 @@ export default function IngresosPage() {
   const { datos, error } = useDatos<DatosIngresos>("/api/ingresos");
   if (error) return <main className="m-auto max-w-[1100px] px-[6%] pb-8 pt-[42px] max-[760px]:px-5 max-[760px]:py-[30px] max-[420px]:px-3.5 max-[420px]:py-6" role="alert">{error}</main>;
   if (!datos) return <main className="m-auto max-w-[1100px] px-[6%] pb-8 pt-[42px] max-[760px]:px-5 max-[760px]:py-[30px] max-[420px]:px-3.5 max-[420px]:py-6" aria-live="polite">Cargando información…</main>;
-  const { productos, ubicaciones, codigoSugerido } = datos;
+  const { productos, ubicaciones, precios, codigoSugerido } = datos;
   return (
     <div className="flex min-h-screen max-[760px]:flex-col">
 
@@ -41,7 +41,7 @@ export default function IngresosPage() {
             </div>
           )}
           <FormularioUbicacion />
-          <RegistroMercaderia codigoSugerido={codigoSugerido} productos={productos} ubicaciones={ubicaciones} />
+          <RegistroMercaderia codigoSugerido={codigoSugerido} productos={productos} ubicaciones={ubicaciones} precios={precios} />
           <footer className="mt-6 text-[10px] tracking-[.05em] text-[#a2b1b7] [&_span]:mx-1.5">HIDROMAR <span>·</span> Gestión de inventario</footer>
         </div>
       </main>

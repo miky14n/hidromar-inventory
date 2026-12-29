@@ -7,10 +7,13 @@ export async function obtenerProductos(): Promise<Producto[]> {
   const sql = getDb();
   const productos =
     await sql`SELECT p.id::text, COALESCE(p.commercial_code, '') AS codigo, p.name AS nombre,
-      concat_ws(' · ', NULLIF(p.size_text, ''), NULLIF(ps.model, ''), CASE WHEN ps.power_hp IS NOT NULL THEN ps.power_hp::text || ' HP' END) AS detalle,
-      f.name AS familia, g.name AS grupo, u.name AS unidad, p.active AS activo
-      FROM product p JOIN subgroup s ON s.id = p.subgroup_id JOIN product_group g ON g.id = s.product_group_id
-      JOIN family f ON f.id = g.family_id JOIN unit u ON u.id = p.base_unit_id
+      concat_ws(' · ', NULLIF(p.brand, ''), NULLIF(p.model_series, ''), NULLIF(p.material, ''), NULLIF(p.size_text, ''), CASE WHEN ps.power_hp IS NOT NULL THEN ps.power_hp::text || ' HP' END) AS detalle,
+      COALESCE(f.name, '') AS familia, COALESCE(g.name, '') AS grupo, COALESCE(s.name, '') AS subgrupo,
+      COALESCE(p.brand, '') AS marca, COALESCE(p.model_series, '') AS modelo, COALESCE(p.material, '') AS material,
+      COALESCE(p.size_text, '') AS medida, COALESCE(ps.power_hp::text, '') AS potencia,
+      COALESCE(u.name, '') AS unidad, p.active AS activo
+      FROM product p LEFT JOIN subgroup s ON s.id = p.subgroup_id LEFT JOIN product_group g ON g.id = s.product_group_id
+      LEFT JOIN family f ON f.id = g.family_id LEFT JOIN unit u ON u.id = p.base_unit_id
       LEFT JOIN pump_specification ps ON ps.product_id = p.id ORDER BY p.name, p.id`;
   return productos as Producto[];
 }
@@ -24,9 +27,11 @@ export async function obtenerExistencias(): Promise<Existencia[]> {
   const sql = getDb();
   const saldos =
     await sql`SELECT m.product_id::text AS "productoId", m.location_id::text AS "ubicacionId", SUM(m.quantity_base)::text AS cantidad
-      FROM inventory_movement m JOIN operation o ON o.id = m.operation_id
-      WHERE o.status = 'confirmed' OR (o.operation_type = 'transfer' AND o.status = 'pending' AND m.quantity_base < 0)
-      GROUP BY m.product_id, m.location_id`;
+      FROM (
+        SELECT m.product_id, m.location_id, m.quantity_base FROM inventory_movement m JOIN operation o ON o.id = m.operation_id
+        WHERE o.status = 'confirmed' OR (o.operation_type = 'transfer' AND o.status = 'pending' AND m.quantity_base < 0)
+        UNION ALL SELECT product_id, location_id, quantity_base FROM initial_inventory_zero
+      ) m GROUP BY m.product_id, m.location_id`;
   return saldos.map((row) => ({
     productoId: String(row.productoId),
     ubicacionId: String(row.ubicacionId),
@@ -49,7 +54,7 @@ export async function obtenerResumen() {
     (SELECT count(*)::int FROM product) AS productos,
     (SELECT count(*)::int FROM product WHERE active) AS activos,
     (SELECT count(*)::int FROM location WHERE active) AS ubicaciones,
-    (SELECT count(*)::int FROM product p WHERE COALESCE((
+    (SELECT count(*)::int FROM product p WHERE p.base_unit_id IS NOT NULL AND COALESCE((
       SELECT SUM(m.quantity_base) FROM inventory_movement m JOIN operation o ON o.id=m.operation_id
       WHERE m.product_id=p.id AND (o.status='confirmed' OR (o.operation_type='transfer' AND o.status='pending' AND m.quantity_base<0))
     ),0) <= 0) AS "sinStock"`;

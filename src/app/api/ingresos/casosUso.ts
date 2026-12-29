@@ -19,10 +19,12 @@ export async function registrarIngresoCasoUso(usuario: string, datos: DatosIngre
   if (!/^\d+$/.test(valor("location_id"))) return { ok: false, mensaje: "Selecciona una ubicación existente." };
   if (modo === "nuevo" && ["name", "commercial_code", "family", "product_group", "subgroup", "base_unit"].some((c) => !valor(c) || valor(c).length > 150)) return { ok: false, mensaje: "Completa el producto, código, familia, grupo, subgrupo y unidad base." };
   if (modo === "existente" && !/^\d+$/.test(valor("product_id"))) return { ok: false, mensaje: "Selecciona un producto." };
+  if (modo === "existente" && valor("base_unit").length > 150) return { ok: false, mensaje: "Indica una unidad de medida válida." };
   try { return await repo.transaccion(async (tx) => {
     if (!await tx.ubicacionActiva(valor("location_id"))) throw new Error("Ubicación no disponible");
     const producto = modo === "nuevo" ? await tx.crearProducto(datos) : valor("product_id");
     if (modo === "existente" && !await tx.productoActivo(producto)) throw new Error("Producto no disponible");
+    if (modo === "existente" && !await tx.confirmarUnidad(producto, valor("base_unit"))) return { ok: false, mensaje: "Indica la unidad de medida del producto antes de registrar el ingreso." };
     for (const [campo, tipo] of [["warehouse_price", "warehouse"], ["public_price", "public"], ["wholesale_price", "wholesale"]] as const) {
       if (valor(campo)) await tx.actualizarPrecio(producto, tipo, valor(campo));
     }
