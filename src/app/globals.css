@@ -1,5 +1,16 @@
 @import "tailwindcss";
 
+@theme {
+  --color-hidro-marino: #082a5a;
+  --color-hidro-fondo: #f2f6fa;
+  --color-hidro-superficie: #ffffff;
+  --color-hidro-texto: #102c50;
+  --color-hidro-azul: #0759bd;
+  --color-hidro-rojo: #d7263d;
+  --color-hidro-rojo-oscuro: #ad1e31;
+  --color-hidro-amarillo: #f4d53b;
+}
+
 :root {
   --ink: #10274a;
   --muted: #687b92;

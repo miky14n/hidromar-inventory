@@ -5,6 +5,7 @@ export interface TransaccionIngreso {
   crearUbicacion(nombre: string, tipo: string): Promise<void>;
   ubicacionActiva(id: string): Promise<boolean>;
   productoActivo(id: string): Promise<boolean>;
+  confirmarUnidad(productoId: string, unidad: string): Promise<boolean>;
   crearProducto(datos: DatosIngreso): Promise<string>;
   actualizarPrecio(productoId: string, tipo: "warehouse" | "public" | "wholesale", precio: string): Promise<void>;
   registrarEntrada(usuario: string, productoId: string, datos: DatosIngreso): Promise<void>;

@@ -16,7 +16,7 @@ function useEstado({ productos: productosDemo, ubicaciones: ubicacionesDemo, exi
   const origenUbicacion = ubicacionesDemo.find((lugar) => lugar.id === origen);
   const destinoUbicacion = ubicacionesDemo.find((lugar) => lugar.id === destino);
   const entreTiendas = origenUbicacion?.tipo === "store" && destinoUbicacion?.tipo === "store" && origen !== destino;
-  const disponibles = productosDemo.filter((producto) => producto.activo && preciosDemo[producto.id] !== undefined && existenciasDemo.some((saldo) => saldo.productoId === producto.id && saldo.ubicacionId === origen && saldo.cantidad > 0) && !lineas.some((linea) => linea.productoId === producto.id));
+  const disponibles = productosDemo.filter((producto) => producto.activo && producto.unidad && preciosDemo[producto.id] !== undefined && existenciasDemo.some((saldo) => saldo.productoId === producto.id && saldo.ubicacionId === origen && saldo.cantidad > 0) && !lineas.some((linea) => linea.productoId === producto.id));
   const total = lineas.reduce((suma, linea) => suma + linea.cantidad * preciosDemo[linea.productoId], 0);
   function agregar() {
     const unidades = Number(cantidad);

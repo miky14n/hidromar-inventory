@@ -1,86 +1,94 @@
 "use client";
 
-import { useState } from "react";
-import type { Producto } from "@/lib/tipos/inventario";
+import { useEffect, useState } from "react";
+import { useDatos } from "@/lib/api/useDatos";
+import type { DatosProductos } from "@/lib/tipos/respuestas";
+import type { Permiso } from "@/lib/tipos/permisos";
+import FormularioPrecios from "@/components/FormularioPrecios";
 
-export default function CatalogoProductos({ productos: productosDb }: { productos: Producto[] }) {
+const control = "min-h-11 w-full rounded-xl border border-[#cbdbe9] bg-white px-3 text-sm text-[#172e4c] outline-none focus:border-hidro-azul focus:ring-2 focus:ring-[#0759bd33]";
+const moneda = (valor: string | null) => valor === null ? "Pendiente" : `Bs ${new Intl.NumberFormat("es-BO", { minimumFractionDigits: 2, maximumFractionDigits: 4 }).format(Number(valor))}`;
+
+export default function CatalogoProductos({ permisos }: { permisos: Permiso[] }) {
   const [busqueda, setBusqueda] = useState("");
-  const [estado, setEstado] = useState("todos");
-  const texto = busqueda.trim().toLocaleLowerCase("es");
-  const productos = productosDb.filter((producto) => {
-    const coincide = [producto.codigo, producto.nombre, producto.detalle, producto.familia, producto.grupo].some((valor) => valor.toLocaleLowerCase("es").includes(texto));
-    return coincide && (estado === "todos" || producto.activo === (estado === "activos"));
-  });
+  const [busquedaAplicada, setBusquedaAplicada] = useState("");
+  const [grupo, setGrupo] = useState("");
+  const [subgrupo, setSubgrupo] = useState("");
+  const [marca, setMarca] = useState("");
+  const [filtrosAplicados, setFiltrosAplicados] = useState({ grupo: "", subgrupo: "", marca: "" });
+  const [estado, setEstado] = useState("");
+  const [pendiente, setPendiente] = useState("");
+  const [orden, setOrden] = useState("nombre");
+  const [pagina, setPagina] = useState(1);
+  useEffect(() => {
+    const timer = window.setTimeout(() => { setBusquedaAplicada(busqueda); setFiltrosAplicados({ grupo, subgrupo, marca }); }, 300);
+    return () => window.clearTimeout(timer);
+  }, [busqueda, grupo, subgrupo, marca]);
+  const params = new URLSearchParams({ busqueda: busquedaAplicada, ...filtrosAplicados, estado, pendiente, orden, pagina: String(pagina) });
+  const { datos, error } = useDatos<DatosProductos>(`/api/productos?${params}`);
+  const total = datos?.total ?? 0;
+  const paginas = Math.max(1, Math.ceil(total / 12));
+  const textoFiltro = (cambiar: (valor: string) => void) => (event: React.ChangeEvent<HTMLInputElement>) => { cambiar(event.target.value); setPagina(1); };
+  const cambiarFiltro = (cambiar: (valor: string) => void) => (event: React.ChangeEvent<HTMLSelectElement>) => { cambiar(event.target.value); setPagina(1); };
 
   return (
-    <section className="mb-5 rounded-xl border border-[#e4ecef] bg-white px-7 py-[25px] shadow-[0_3px_12px_#183a4910] max-[760px]:p-[21px] [&_p]:text-xs">
-      <div className="mb-5 flex items-start justify-between gap-[15px] max-[760px]:gap-2 [&_h2]:m-0 [&_h2]:mb-1 [&_h2]:text-base [&_h2]:font-bold [&_h2]:tracking-[-.01em] [&_p]:text-xs [&_p]:text-[#687b92]">
-        <div>
-          <h2>Catálogo de productos</h2>
-          <p>Busca por código, nombre o característica para identificar cada producto.</p>
-        </div>
-        <span className="whitespace-nowrap rounded-md bg-[#f0f5fb] px-2.5 py-[7px] text-[11px] font-bold text-[#506b8c] max-[760px]:text-[10px]">
-          {productos.length} {productos.length === 1 ? "producto" : "productos"}
-        </span>
+    <section className="mb-5 rounded-[20px] border border-[#dce6f0] bg-white p-5 shadow-[0_8px_24px_#183c5b0b] sm:p-7">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div><h2 className="text-xl font-bold text-[#172e4c]">Catálogo de productos</h2><p className="mt-1 text-sm text-[#526b85]">Busca y compara las características de cada producto.</p></div>
+        <span className="rounded-full bg-[#eef4fa] px-3 py-1.5 text-xs font-bold text-[#315b86]">{total} resultados</span>
       </div>
-      <div className="mb-5 flex gap-3 max-[760px]:flex-wrap">
-        <label className="relative flex h-11 flex-1 items-center max-[760px]:basis-full [&>span:not(.sr-only)]:absolute [&>span:not(.sr-only)]:left-3.5 [&>span:not(.sr-only)]:text-base [&>span:not(.sr-only)]:text-[#8fa3ba] [&_input]:h-full [&_input]:w-full [&_input]:rounded-[9px] [&_input]:border [&_input]:border-[#d9e5f1] [&_input]:bg-white [&_input]:pl-10 [&_input]:pr-3 [&_input]:text-[13px] [&_input]:text-[#1b3d64] [&_input]:outline-none [&_input::placeholder]:text-[#9bb0c4] [&_input:focus]:border-[#0759bd] [&_input:focus]:shadow-[0_0_0_3px_#0759bd1b]">
-          <span className="sr-only">Buscar productos</span>
-          <span aria-hidden="true">⌕</span>
-          <input type="search" placeholder="Buscar por nombre, código o medida..." value={busqueda} onChange={(event) => setBusqueda(event.target.value)} />
-        </label>
-        <label className="relative flex h-11 items-center max-[760px]:w-full [&_select]:h-full [&_select]:min-w-[170px] [&_select]:rounded-[9px] [&_select]:border [&_select]:border-[#d9e5f1] [&_select]:bg-white [&_select]:px-3.5 [&_select]:text-[13px] [&_select]:text-[#1b3d64] [&_select]:outline-none [&_select:focus]:border-[#0759bd] max-[760px]:[&_select]:w-full">
-          <span className="sr-only">Filtrar por estado</span>
-          <select value={estado} onChange={(event) => setEstado(event.target.value)}>
-            <option value="todos">Todos los estados</option>
-            <option value="activos">Activos</option>
-            <option value="inactivos">Inactivos</option>
-          </select>
-        </label>
+      <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <label className="sm:col-span-2"><span className="mb-1 block text-xs font-semibold text-[#526b85]">Buscar por producto, código o característica</span><input className={control} type="search" value={busqueda} onChange={textoFiltro(setBusqueda)} placeholder="Ej. bomba, código, medida..." /></label>
+        <label><span className="mb-1 block text-xs font-semibold text-[#526b85]">Grupo</span><input className={control} value={grupo} onChange={textoFiltro(setGrupo)} placeholder="Todos los grupos" /></label>
+        <label><span className="mb-1 block text-xs font-semibold text-[#526b85]">Subgrupo</span><input className={control} value={subgrupo} onChange={textoFiltro(setSubgrupo)} placeholder="Todos los subgrupos" /></label>
+        <label><span className="mb-1 block text-xs font-semibold text-[#526b85]">Marca</span><input className={control} value={marca} onChange={textoFiltro(setMarca)} placeholder="Todas las marcas" /></label>
+        <label><span className="mb-1 block text-xs font-semibold text-[#526b85]">Estado</span><select className={control} value={estado} onChange={cambiarFiltro(setEstado)}><option value="">Todos</option><option value="activo">Activos</option><option value="inactivo">Inactivos</option></select></label>
+        <label><span className="mb-1 block text-xs font-semibold text-[#526b85]">Datos pendientes</span><select className={control} value={pendiente} onChange={cambiarFiltro(setPendiente)}><option value="">Todos</option><option value="unidad">Unidad pendiente</option><option value="clasificacion">Clasificación pendiente</option></select></label>
+        <label><span className="mb-1 block text-xs font-semibold text-[#526b85]">Ordenar por</span><select className={control} value={orden} onChange={cambiarFiltro(setOrden)}><option value="nombre">Tipo de producto</option><option value="codigo">Código</option><option value="marca">Marca</option></select></label>
       </div>
-      <div className="overflow-hidden rounded-[9px] border border-[#e5edf5]" aria-live="polite">
-        <div className="grid grid-cols-[2.2fr_1fr_1.4fr_1fr_1fr] gap-3 bg-[#f8fbff] px-4 py-3 text-[10px] font-bold tracking-[.12em] text-[#8fa0b5] max-[760px]:hidden">
-          <span>PRODUCTO</span>
-          <span>CÓDIGO</span>
-          <span>FAMILIA / GRUPO</span>
-          <span>UNIDAD</span>
-          <span>ESTADO</span>
-        </div>
-        {productos.map((producto) => (
-          <article className="grid grid-cols-[2.2fr_1fr_1.4fr_1fr_1fr] items-center gap-3 border-b border-[#eaf0f5] px-4 py-3.5 last:border-b-0 hover:bg-[#f8fbff] max-[760px]:grid-cols-2 max-[760px]:gap-2 max-[760px]:p-3" key={producto.id}>
-            <div className="flex items-center gap-3 max-[760px]:col-span-2 [&_strong]:block [&_strong]:text-[13px] [&_strong]:font-semibold [&_strong]:text-[#172e4c] [&_small]:mt-1 [&_small]:block [&_small]:text-[11px] [&_small]:text-[#8295a8]">
-              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-[#ebf3ff] text-[#0759bd]" aria-hidden="true">▧</span>
-              <div>
-                <strong>{producto.nombre}</strong>
-                <small>{producto.detalle}</small>
-              </div>
-            </div>
-            <div className="text-xs text-[#2b4c6e] max-[760px]:flex max-[760px]:flex-col max-[760px]:gap-1">
-              <span className="hidden text-[9px] font-bold tracking-[.08em] text-[#91a3b7] max-[760px]:block">Código</span>
-              <span className="inline-block font-mono text-[11px] font-semibold text-[#305784]">{producto.codigo}</span>
-            </div>
-            <div className="text-xs text-[#2b4c6e] max-[760px]:flex max-[760px]:flex-col max-[760px]:gap-1">
-              <span className="hidden text-[9px] font-bold tracking-[.08em] text-[#91a3b7] max-[760px]:block">Familia / grupo</span>
-              <span>{producto.familia}<small className="ml-1 text-[11px] text-[#8295a8] max-[760px]:ml-0 max-[760px]:block">{producto.grupo}</small></span>
-            </div>
-            <div className="text-xs text-[#2b4c6e] max-[760px]:flex max-[760px]:flex-col max-[760px]:gap-1">
-              <span className="hidden text-[9px] font-bold tracking-[.08em] text-[#91a3b7] max-[760px]:block">Unidad</span>
-              <span>{producto.unidad}</span>
-            </div>
-            <div className="text-xs text-[#2b4c6e] max-[760px]:flex max-[760px]:flex-col max-[760px]:gap-1">
-              <span className="hidden text-[9px] font-bold tracking-[.08em] text-[#91a3b7] max-[760px]:block">Estado</span>
-              <span className={`inline-block rounded-full px-2.5 py-1 text-[10px] font-bold ${producto.activo ? "bg-[#e6f7ee] text-[#1c7446]" : "bg-[#f4f6f8] text-[#718294]"}`}>{producto.activo ? "Activo" : "Inactivo"}</span>
-            </div>
-          </article>
-        ))}
-        {productos.length === 0 && (
-          <div className="p-8 text-center [&_strong]:block [&_strong]:text-sm [&_strong]:text-[#294a6d] [&_p]:mt-1.5 [&_p]:text-xs [&_p]:text-[#7b90a6]">
-            <strong>No encontramos productos</strong>
-            <p>Prueba con otro término o cambia el filtro de estado.</p>
+      {error && <p className="mt-5 rounded-xl bg-red-50 p-4 text-sm text-red-800" role="alert">{error}</p>}
+      {!datos && !error && <p className="mt-5 text-sm text-[#526b85]" role="status">Cargando productos…</p>}
+      {datos && (
+        <>
+          <div className="mt-5 space-y-3" aria-live="polite">
+            {datos.productos.map((producto) => (
+              <details key={producto.id} className="group overflow-hidden rounded-xl border border-[#dce6f0] bg-white">
+                <summary className="cursor-pointer list-none p-4 hover:bg-[#f8fbff] focus-visible:outline-2 focus-visible:outline-hidro-azul [&::-webkit-details-marker]:hidden">
+                  <div className="flex flex-wrap items-start justify-between gap-3">
+                    <div className="min-w-0 flex-1">
+                      <div className="flex flex-wrap items-center gap-2"><h3 className="break-words text-base font-bold text-[#172e4c]">{producto.nombre}</h3><span className="rounded-md bg-[#eef4fa] px-2 py-1 text-xs font-semibold text-[#315b86]">{producto.codigo || "Sin código"}</span></div>
+                      <p className="mt-2 break-words text-sm leading-6 text-[#526b85]">{producto.detalle || "Características sin especificar"}</p>
+                      <div className="mt-2 flex flex-wrap gap-2 text-xs font-semibold">
+                        <span className={producto.activo ? "rounded-full bg-[#e6f7ee] px-2 py-1 text-[#1c7446]" : "rounded-full bg-[#f4f6f8] px-2 py-1 text-[#526b85]"}>{producto.activo ? "Activo" : "Inactivo"}</span>
+                        {!producto.unidad && <span className="rounded-full bg-amber-50 px-2 py-1 text-amber-800">Unidad pendiente</span>}
+                        {!producto.subgrupo && <span className="rounded-full bg-amber-50 px-2 py-1 text-amber-800">Clasificación pendiente</span>}
+                      </div>
+                    </div>
+                    <div className="text-right"><span className="block text-xs text-[#526b85]">Precio público</span><strong className="mt-1 block whitespace-nowrap text-sm text-[#123a70]">{moneda(producto.precioPublico)}</strong><span className="mt-2 block text-xs font-semibold text-hidro-azul">Ver detalle <span aria-hidden="true">⌄</span></span></div>
+                  </div>
+                </summary>
+                <div className="border-t border-[#e5edf5] bg-[#f8fbff] p-4">
+                  <div className="grid gap-5 md:grid-cols-3">
+                    <div><h4 className="font-bold text-[#172e4c]">Características</h4><dl className="mt-2 space-y-1 text-sm leading-6 text-[#526b85]">
+                      {([["Marca", producto.marca], ["Modelo / serie", producto.modelo], ["Material", producto.material], ["Medida", producto.medida], ["Potencia", producto.potencia ? `${producto.potencia} HP` : null], ["Voltaje", producto.voltaje], ["Grupo", producto.grupo], ["Subgrupo", producto.subgrupo], ["Unidad", producto.unidad]] as const).map(([label, valor]) => <div key={label}><dt className="inline font-semibold">{label}: </dt><dd className="inline break-words">{valor || "Pendiente"}</dd></div>)}
+                      {producto.caracteristicas.map((item) => <div key={item.nombre}><dt className="inline font-semibold">{item.nombre}: </dt><dd className="inline break-words">{item.valor}</dd></div>)}
+                    </dl></div>
+                    <div><h4 className="font-bold text-[#172e4c]">Existencias por ubicación</h4>{!producto.unidad && <p className="mt-2 text-sm text-amber-800">Unidad pendiente de confirmar. Las cantidades requieren revisión.</p>}{producto.saldos.length ? <ul className="mt-2 space-y-2 text-sm text-[#526b85]">{producto.saldos.map((saldo) => <li key={saldo.ubicacion} className="flex justify-between gap-2"><span>{saldo.ubicacion}</span><strong className="whitespace-nowrap text-[#172e4c]">{Number(saldo.cantidad).toLocaleString("es-BO")} {producto.unidad || "(unidad pendiente)"}</strong></li>)}</ul> : <p className="mt-2 text-sm text-[#526b85]">Sin movimientos registrados.</p>}</div>
+                    <div><h4 className="font-bold text-[#172e4c]">Información comercial</h4><dl className="mt-2 space-y-2 text-sm text-[#526b85]"><div><dt className="inline">Precio público: </dt><dd className="inline font-semibold text-[#172e4c]">{moneda(producto.precioPublico)}</dd></div>{permisos.includes("costos:ver") && <><div><dt className="inline">Precio mayorista: </dt><dd className="inline font-semibold text-[#172e4c]">{moneda(producto.precioMayorista)}</dd></div><div><dt className="inline">Último costo: </dt><dd className="inline font-semibold text-[#172e4c]">{moneda(producto.costo)}</dd></div><div><dt className="inline">Margen sobre precio público: </dt><dd className="inline font-semibold text-[#172e4c]">{producto.costo !== null && producto.precioPublico !== null && Number(producto.precioPublico) > 0 ? `${new Intl.NumberFormat("es-BO", { maximumFractionDigits: 2 }).format((Number(producto.precioPublico) - Number(producto.costo)) / Number(producto.precioPublico) * 100)} %` : "No disponible"}</dd></div></>}</dl></div>
+                  </div>
+                  {permisos.includes("productos:gestionar") && producto.activo && <div className="mt-5"><FormularioPrecios productos={[producto]} /></div>}
+                </div>
+              </details>
+            ))}
+            {datos.productos.length === 0 && <p className="rounded-xl bg-[#f8fbff] p-6 text-center text-sm text-[#526b85]">No encontramos productos. Prueba con otros filtros.</p>}
           </div>
-        )}
-      </div>
-      <div className="mt-4 text-[11px] leading-[1.5] text-[#788da3]">Los productos pueden compartir código comercial. Revisa su descripción y características para diferenciarlos.</div>
+          <nav aria-label="Paginación del catálogo" className="mt-5 flex flex-wrap items-center justify-between gap-3 text-sm text-[#526b85]">
+            <span>Mostrando {total ? (datos.pagina - 1) * 12 + 1 : 0}–{Math.min(datos.pagina * 12, total)} de {total}</span>
+            <div className="flex items-center gap-2"><button type="button" className="min-h-11 rounded-lg border border-[#d9e5f1] px-3 font-semibold disabled:opacity-40" disabled={pagina <= 1} onClick={() => setPagina(pagina - 1)}>Anterior</button><span>{pagina} / {paginas}</span><button type="button" className="min-h-11 rounded-lg border border-[#d9e5f1] px-3 font-semibold disabled:opacity-40" disabled={pagina >= paginas} onClick={() => setPagina(pagina + 1)}>Siguiente</button></div>
+          </nav>
+        </>
+      )}
+      <p className="mt-4 text-xs leading-5 text-[#526b85]">Los productos pueden compartir código. Revisa sus características para diferenciarlos. La clasificación importada es provisional.</p>
     </section>
   );
 }

@@ -1,6 +1,12 @@
-import { auth } from "@/app/api/_lib/neonAuth";
+import type { NextRequest } from "next/server";
+import { getAuth } from "@/app/api/_lib/neonAuth";
 
-export default auth.middleware({ loginUrl: "/iniciar-sesion", publicRoutes: ["/iniciar-sesion", "/api/estado-db"] });
+export default function proxy(request: NextRequest) {
+  return getAuth().middleware({
+    loginUrl: "/iniciar-sesion",
+    publicRoutes: ["/iniciar-sesion", "/api/estado-db"],
+  })(request);
+}
 
 export const config = {
   matcher: ["/((?!_next/static|_next/image|favicon.ico).*)"],

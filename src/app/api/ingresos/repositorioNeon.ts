@@ -1,7 +1,16 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
-import { getPool } from "@/app/api/_lib/db";
+import { getDb, getPool } from "@/app/api/_lib/db";
 import type { RepositorioIngresos, TransaccionIngreso } from "./dominio";
+
+export async function obtenerPreciosIngresos() {
+  const sql = getDb();
+  const filas = await sql`SELECT pp.product_id::text AS "productoId", pt.code AS tipo, pp.amount_per_base_unit::text AS precio
+    FROM product_price pp JOIN price_type pt ON pt.id=pp.price_type_id
+    WHERE pt.code IN ('warehouse', 'public', 'wholesale') AND pp.currency='BOB'
+      AND pp.valid_from<=now() AND (pp.valid_to IS NULL OR pp.valid_to>now())`;
+  return filas.map((fila) => ({ productoId: String(fila.productoId), tipo: String(fila.tipo), precio: String(fila.precio) }));
+}
 
 export const repositorioIngresosNeon: RepositorioIngresos = {
   async transaccion<T>(accion: (tx: TransaccionIngreso) => Promise<T>): Promise<T> {
@@ -14,6 +23,17 @@ export const repositorioIngresosNeon: RepositorioIngresos = {
         async crearUbicacion(nombre, tipo) { await db.query("INSERT INTO location (name, location_type) VALUES ($1,$2)", [nombre, tipo]); },
         async ubicacionActiva(id) { return (await db.query("SELECT id FROM location WHERE id = $1 AND active", [id])).rows.length > 0; },
         async productoActivo(id) { return (await db.query("SELECT id FROM product WHERE id = $1 AND active", [id])).rows.length > 0; },
+        async confirmarUnidad(productoId, nombre) {
+          const producto = await db.query("SELECT base_unit_id::text AS unidad FROM product WHERE id=$1 AND active FOR UPDATE", [productoId]);
+          if (!producto.rows.length) return false;
+          if (producto.rows[0].unidad) return true;
+          if (!nombre) return false;
+          let unidad = await db.query("SELECT id FROM unit WHERE lower(name)=lower($1) ORDER BY id LIMIT 1", [nombre]);
+          if (!unidad.rows.length) unidad = await db.query("INSERT INTO unit (name, code) VALUES ($1,$2) RETURNING id", [nombre, randomUUID()]);
+          await db.query("UPDATE product SET base_unit_id=$2 WHERE id=$1 AND base_unit_id IS NULL", [productoId, unidad.rows[0].id]);
+          await db.query("INSERT INTO product_presentation (product_id, unit_id, base_units_per_presentation) VALUES ($1,$2,1)", [productoId, unidad.rows[0].id]);
+          return true;
+        },
         async crearProducto(datos) {
           const valor = (campo: string) => (datos[campo] ?? "").trim();
           async function catalogo(tabla: "family" | "product_group" | "subgroup" | "unit", nombre: string, parent?: string) {

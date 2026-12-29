@@ -55,7 +55,7 @@ export default function SelectorProducto({
       )?.cantidad ?? 0;
     if (
       !precio ||
-      !productos.some((p) => p.id === producto && p.activo) ||
+      !productos.some((p) => p.id === producto && p.activo && p.unidad) ||
       lineas.some((l) => l.productoId === producto) ||
       !Number.isSafeInteger(unidades) ||
       unidades < 1 ||
@@ -81,7 +81,7 @@ export default function SelectorProducto({
   return (
     <>
       <div className="my-[18px]">
-        <label className="flex flex-col gap-2 text-xs font-bold text-[#405977] [&_input]:h-[45px] [&_input]:w-full [&_input]:min-w-0 [&_input]:rounded-lg [&_input]:border [&_input]:border-[#dce7f2] [&_input]:bg-white [&_input]:px-3 [&_input]:text-xs [&_input]:text-[#304d6b] [&_input:focus]:outline-2 [&_input:focus]:outline-offset-2 [&_input:focus]:outline-[#0759bd]">
+        <label className="flex flex-col gap-2 text-sm font-semibold text-[#294968] [&_input]:h-12 [&_input]:w-full [&_input]:min-w-0 [&_input]:rounded-xl [&_input]:border [&_input]:border-[#bfcfdf] [&_input]:bg-white [&_input]:px-3 [&_input]:text-base [&_input]:text-hidro-texto [&_input:focus]:outline-2 [&_input:focus]:outline-offset-2 [&_input:focus]:outline-hidro-azul">
           <span>Buscar producto</span>
           <input
             type="search"
@@ -96,7 +96,7 @@ export default function SelectorProducto({
             aria-describedby="venta-busqueda-ayuda"
           />
         </label>
-        <p id="venta-busqueda-ayuda" className="mt-[11px] text-[10px]! text-[#91a2b3]!">
+        <p id="venta-busqueda-ayuda" className="mt-[11px] text-xs! leading-5 text-[#526b85]!">
           {!tienda
             ? "Selecciona una tienda para comprobar sus existencias."
             : producto
@@ -127,6 +127,8 @@ export default function SelectorProducto({
                   ? "Selecciona una tienda"
                   : agregado
                   ? "Ya está en la venta"
+                  : !p.unidad
+                  ? "Unidad de medida pendiente"
                   : saldo <= 0
                   ? "Sin existencias en esta tienda"
                   : !precio
@@ -137,7 +139,7 @@ export default function SelectorProducto({
                     type="button"
                     key={p.id}
                     className="flex w-full items-center justify-between gap-3 border-b border-[#edf2f7] bg-white p-[12px_14px] text-left text-[#244a75] last:border-b-0 hover:not-disabled:bg-[#eaf4ff] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#0759bd] disabled:cursor-not-allowed disabled:bg-[#f8fafc] disabled:text-[#8495a7] max-[480px]:flex-col max-[480px]:items-start [&_small]:mt-1 [&_small]:block [&_small]:text-[11px] [&_strong]:block [&_strong]:text-[13px]"
-                    disabled={!tienda || agregado || saldo <= 0 || !precio}
+                    disabled={!tienda || agregado || !p.unidad || saldo <= 0 || !precio}
                     aria-pressed={false}
                     onClick={() => {
                       setProducto(p.id);
@@ -166,7 +168,7 @@ export default function SelectorProducto({
       </div>
 
       <div className="grid grid-cols-2 gap-x-5 gap-y-[19px] max-[760px]:grid-cols-1">
-        <label className="flex flex-col gap-2 text-xs font-bold text-[#405977] [&_input]:h-[45px] [&_input]:w-full [&_input]:min-w-0 [&_input]:rounded-lg [&_input]:border [&_input]:border-[#dce7f2] [&_input]:bg-white [&_input]:px-3 [&_input]:text-xs [&_input]:text-[#304d6b]">
+        <label className="flex flex-col gap-2 text-sm font-semibold text-[#294968] [&_input]:h-12 [&_input]:w-full [&_input]:min-w-0 [&_input]:rounded-xl [&_input]:border [&_input]:border-[#bfcfdf] [&_input]:bg-white [&_input]:px-3 [&_input]:text-base [&_input]:text-hidro-texto">
           <span>Producto seleccionado</span>
           <input
             readOnly
@@ -176,7 +178,7 @@ export default function SelectorProducto({
             }
           />
         </label>
-        <label className="flex flex-col gap-2 text-xs font-bold text-[#405977] [&_input]:h-[45px] [&_input]:w-full [&_input]:min-w-0 [&_input]:rounded-lg [&_input]:border [&_input]:border-[#dce7f2] [&_input]:bg-white [&_input]:px-3 [&_input]:text-xs [&_input]:text-[#304d6b] [&_input:focus]:outline-2 [&_input:focus]:outline-offset-2 [&_input:focus]:outline-[#0759bd]">
+        <label className="flex flex-col gap-2 text-sm font-semibold text-[#294968] [&_input]:h-12 [&_input]:w-full [&_input]:min-w-0 [&_input]:rounded-xl [&_input]:border [&_input]:border-[#bfcfdf] [&_input]:bg-white [&_input]:px-3 [&_input]:text-base [&_input]:text-hidro-texto [&_input:focus]:outline-2 [&_input:focus]:outline-offset-2 [&_input:focus]:outline-hidro-azul">
           <span>Cantidad</span>
           <input
             type="number"
@@ -189,7 +191,7 @@ export default function SelectorProducto({
         <div className="col-span-2 flex max-[760px]:col-span-1">
           <button
             type="button"
-            className="h-[45px] rounded-lg border border-[#d7e7fb] bg-[#eef5ff] px-[15px] text-xs font-bold text-[#0759bd] hover:bg-[#e2efff] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[#e51a3a] disabled:opacity-40"
+            className="min-h-12 rounded-xl border border-[#b8cfe7] bg-[#f0f6ff] px-5 text-sm font-bold text-hidro-azul hover:bg-[#e1eeff] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-hidro-azul disabled:opacity-40"
             disabled={!producto}
             onClick={agregar}
           >

@@ -22,11 +22,12 @@ export const repositorioReportes: RepositorioReportes = {
         AND (${f.ubicacion}::text IS NULL OR s.location_id::text=${f.ubicacion}) AND (${f.vendedor}::text IS NULL OR position(lower(${f.vendedor}::text) IN lower(COALESCE(nu.name, ''))) > 0)
         ORDER BY s.sold_at DESC, s.operation_id DESC LIMIT 50 OFFSET ${(f.paginaVentas-1)*50}`,
       sql`SELECT p.id::text AS id, COALESCE(p.commercial_code,'') AS codigo, p.name AS producto, l.id::text AS "ubicacionId", l.name AS ubicacion,
-        sum(m.quantity_base)::text AS cantidad, u.name AS unidad, count(*) OVER()::int AS filas
-        FROM inventory_movement m JOIN operation o ON o.id=m.operation_id JOIN product p ON p.id=m.product_id
-        JOIN location l ON l.id=m.location_id JOIN unit u ON u.id=p.base_unit_id
-        WHERE (o.status='confirmed' OR (o.operation_type='transfer' AND o.status='pending' AND m.quantity_base<0))
-        AND (${f.ubicacion}::text IS NULL OR m.location_id::text=${f.ubicacion})
+        sum(m.quantity_base)::text AS cantidad, COALESCE(u.name, 'unidad pendiente') AS unidad, count(*) OVER()::int AS filas
+        FROM (SELECT m.product_id, m.location_id, m.quantity_base FROM inventory_movement m JOIN operation o ON o.id=m.operation_id
+          WHERE o.status='confirmed' OR (o.operation_type='transfer' AND o.status='pending' AND m.quantity_base<0)
+          UNION ALL SELECT product_id, location_id, quantity_base FROM initial_inventory_zero) m
+        JOIN product p ON p.id=m.product_id JOIN location l ON l.id=m.location_id LEFT JOIN unit u ON u.id=p.base_unit_id
+        WHERE (${f.ubicacion}::text IS NULL OR m.location_id::text=${f.ubicacion})
         GROUP BY p.id,p.commercial_code,p.name,l.id,l.name,u.name ORDER BY p.name,p.id,l.name,l.id LIMIT 50 OFFSET ${(f.paginaInventario-1)*50}`,
       sql`SELECT l.name AS nombre, sum(t.total)::text AS total FROM sale s JOIN operation o ON o.id=s.operation_id JOIN location l ON l.id=s.location_id
         LEFT JOIN app_user au ON au.id=o.created_by LEFT JOIN neon_auth."user" nu ON nu.id::text=au.neon_auth_user_id

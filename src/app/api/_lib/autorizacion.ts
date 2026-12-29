@@ -1,6 +1,6 @@
 import "server-only";
 import { connection } from "next/server";
-import { auth } from "@/app/api/_lib/neonAuth";
+import { getAuth } from "@/app/api/_lib/neonAuth";
 import { getDb } from "@/app/api/_lib/db";
 import { esRol, tienePermiso } from "@/app/api/_lib/permisos";
 import type { Permiso, Rol } from "@/lib/tipos/permisos";
@@ -14,9 +14,9 @@ export type Acceso =
 /** Consulta el perfil en cada solicitud; nunca usa roles enviados por el cliente. */
 export async function verificarAcceso(permiso: Permiso): Promise<Acceso> {
   await connection();
-  const { data: session } = await auth.getSession();
-  if (!session?.user?.id) return { estado: "sin-sesion" };
   try {
+    const { data: session } = await getAuth().getSession();
+    if (!session?.user?.id) return { estado: "sin-sesion" };
     const sql = getDb();
     const perfiles =
       await sql`SELECT id, role, active FROM app_user WHERE neon_auth_user_id = ${session.user.id} LIMIT 1`;
