@@ -1,6 +1,6 @@
 import "server-only";
 import { getDb, getPool } from "@/app/api/_lib/db";
-import { auth } from "@/app/api/_lib/neonAuth";
+import { getAuth } from "@/app/api/_lib/neonAuth";
 import type { RepositorioUsuarios } from "./dominio";
 export const repositorioUsuarios: RepositorioUsuarios = {
   async tiendas() {
@@ -41,7 +41,7 @@ export const repositorioUsuarios: RepositorioUsuarios = {
     let id = existentes[0]?.id as string | undefined;
     if (!id) {
       // El proxy del SDK soporta admin.createUser, aunque esta versión no lo tipa.
-      const administrador = auth.admin as { createUser(datos: { email: string; name: string; role: "user" }): Promise<{ data: { user: { id: string } } | null; error: { status?: number } | null }> };
+      const administrador = getAuth().admin as { createUser(datos: { email: string; name: string; role: "user" }): Promise<{ data: { user: { id: string } } | null; error: { status?: number } | null }> };
       const respuesta = await administrador.createUser({ email: usuario.correo, name: usuario.nombre, role: "user" });
       if (respuesta.error || !respuesta.data?.user?.id) return { ok: false, mensaje: "Neon Auth no permitió crear la cuenta. Comprueba que tu cuenta tenga el rol administrador de Neon Auth e inténtalo de nuevo." };
       id = respuesta.data.user.id;

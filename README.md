@@ -51,6 +51,18 @@ You can check out [the Next.js GitHub repository](https://github.com/vercel/next
 
 ## Deploy on Vercel
 
+En **Settings → Environment Variables** del proyecto de Vercel, configura las
+siguientes variables para **Production** y para **Preview** si usas ese entorno.
+
+| Variable | Valor |
+| --- | --- |
+| `DATABASE_URL` | Cadena de conexión de PostgreSQL de la rama de destino. |
+| `NEON_AUTH_BASE_URL` | URL base de Neon Auth de esa misma rama. |
+| `NEON_AUTH_COOKIE_SECRET` | Secreto aleatorio de al menos 32 caracteres, privado y estable entre despliegues del mismo entorno. |
+
+Puedes generar el secreto con `node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"`.
+Guárdalo directamente en Vercel y vuelve a desplegar después de actualizar las variables.
+
 The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
 
 Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.

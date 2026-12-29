@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
-import { auth } from "@/app/api/_lib/neonAuth";
+import { getAuth } from "@/app/api/_lib/neonAuth";
 
-const handler = auth.handler();
+type AuthHandler = ReturnType<ReturnType<typeof getAuth>["handler"]>;
 
 // Solo se exponen los flujos que utiliza la aplicación; no hay registro público.
 const postPermitidos = new Set([
@@ -11,10 +11,13 @@ const postPermitidos = new Set([
   "/api/auth/email-otp/reset-password",
 ]);
 
-export const GET = handler.GET;
-export async function POST(request: Request, context: Parameters<typeof handler.POST>[1]) {
+export async function GET(...args: Parameters<AuthHandler["GET"]>) {
+  return getAuth().handler().GET(...args);
+}
+
+export async function POST(request: Request, context: Parameters<AuthHandler["POST"]>[1]) {
   if (!postPermitidos.has(new URL(request.url).pathname)) {
     return NextResponse.json({ error: "Operación no disponible" }, { status: 403 });
   }
-  return handler.POST(request, context);
+  return getAuth().handler().POST(request, context);
 }
