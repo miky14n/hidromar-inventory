@@ -52,7 +52,7 @@ export const repositorioIngresosNeon: RepositorioIngresos = {
           const grupo = await catalogo("product_group", valor("product_group"), familia);
           const subgrupo = await catalogo("subgroup", valor("subgroup"), grupo);
           const unidad = await catalogo("unit", valor("base_unit"));
-          const producto = await db.query("INSERT INTO product (name, commercial_code, subgroup_id, base_unit_id, size_text) VALUES ($1,$2,$3,$4,$5) RETURNING id", [valor("name"), valor("commercial_code"), subgrupo, unidad, valor("size_text") || null]);
+          const producto = await db.query("INSERT INTO product (name, commercial_code, subgroup_id, base_unit_id, size_text) VALUES ($1,$2,$3,$4,$5) RETURNING id", [valor("name"), valor("commercial_code") || null, subgrupo, unidad, valor("size_text") || null]);
           const id = String(producto.rows[0].id);
           await db.query("INSERT INTO product_presentation (product_id, unit_id, base_units_per_presentation) VALUES ($1, $2, 1)", [id, unidad]);
           return id;
