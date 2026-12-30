@@ -48,13 +48,19 @@ export const repositorioIngresosNeon: RepositorioIngresos = {
             if (encontrado.rows.length) return String(encontrado.rows[0].id);
             return String((await db.query(consultas[tabla][1], tabla === "unit" ? [nombre, randomUUID()] : args)).rows[0].id);
           }
-          const familia = await catalogo("family", valor("family"));
-          const grupo = await catalogo("product_group", valor("product_group"), familia);
-          const subgrupo = await catalogo("subgroup", valor("subgroup"), grupo);
-          const unidad = await catalogo("unit", valor("base_unit"));
+          const nombreFamilia = valor("family");
+          const nombreGrupo = valor("product_group");
+          const nombreSubgrupo = valor("subgroup");
+          let subgrupo: string | null = null;
+          if (nombreFamilia || nombreGrupo || nombreSubgrupo) {
+            const familia = await catalogo("family", nombreFamilia || "Sin familia");
+            const grupo = await catalogo("product_group", nombreGrupo || "Sin grupo", familia);
+            subgrupo = await catalogo("subgroup", nombreSubgrupo || "Sin subgrupo", grupo);
+          }
+          const unidad = valor("base_unit") ? await catalogo("unit", valor("base_unit")) : null;
           const producto = await db.query("INSERT INTO product (name, commercial_code, subgroup_id, base_unit_id, size_text) VALUES ($1,$2,$3,$4,$5) RETURNING id", [valor("name"), valor("commercial_code") || null, subgrupo, unidad, valor("size_text") || null]);
           const id = String(producto.rows[0].id);
-          await db.query("INSERT INTO product_presentation (product_id, unit_id, base_units_per_presentation) VALUES ($1, $2, 1)", [id, unidad]);
+          if (unidad) await db.query("INSERT INTO product_presentation (product_id, unit_id, base_units_per_presentation) VALUES ($1, $2, 1)", [id, unidad]);
           return id;
         },
         async actualizarPrecio(productoId, tipo, precio) {

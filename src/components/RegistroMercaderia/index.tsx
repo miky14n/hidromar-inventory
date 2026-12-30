@@ -149,25 +149,23 @@ export default function RegistroMercaderia({
                 placeholder="Ingresa el código si lo tienes"
               />
             </Field>
-            <Field label="Familia de productos *">
-              <input name="family" required placeholder="Ej. Bombas o repuestos" />
+            <Field label="Familia de productos">
+              <input name="family" placeholder="Ej. Bombas o repuestos" />
             </Field>
-            <Field label="Grupo de productos *">
+            <Field label="Grupo de productos">
               <input
                 name="product_group"
-                required
                 placeholder="Ej. Bombas centrífugas"
               />
             </Field>
-            <Field label="Tipo o subgrupo *">
+            <Field label="Tipo o subgrupo">
               <input
                 name="subgroup"
-                required
                 placeholder="Ej. Bombas centrífugas monoblock"
               />
             </Field>
-            <Field label="Unidad de medida *" hint="Ej.: pieza, metro o litro.">
-              <input name="base_unit" required placeholder="Ej. Pieza" />
+            <Field label="Unidad de medida" hint="Necesaria para registrar existencias. Ej.: pieza, metro o litro.">
+              <input name="base_unit" placeholder="Ej. Pieza" />
             </Field>
             <Field label="Medida o tamaño">
               <input name="size_text" placeholder="Ej. 1/2 pulgadas" />
@@ -248,18 +246,18 @@ export default function RegistroMercaderia({
         </div>
 
         <div className="grid grid-cols-2 gap-x-5 gap-y-[19px] max-[760px]:grid-cols-1">
-          <Field label="Cantidad *">
+          <Field label={mode === "existente" ? "Cantidad *" : "Cantidad inicial"}>
             <input
               name="quantity_base"
               type="number"
               min="0.0001"
               step="0.0001"
-              required
+              required={mode === "existente"}
               placeholder="0"
             />
           </Field>
-          <Field label="Tienda o almacén de destino *">
-            <select name="location_id" required defaultValue="">
+          <Field label={mode === "existente" ? "Tienda o almacén de destino *" : "Tienda o almacén de destino"}>
+            <select name="location_id" required={mode === "existente"} defaultValue="">
               <option value="">Selecciona ubicación</option>
               {ubicaciones.map((u) => (
                 <option key={u.id} value={u.id}>
@@ -268,13 +266,13 @@ export default function RegistroMercaderia({
               ))}
             </select>
           </Field>
-          <Field label="Costo de compra por unidad (Bs) *" hint="Costo por cada unidad de medida del producto.">
+          <Field label={mode === "existente" ? "Costo de compra por unidad (Bs) *" : "Costo de compra por unidad (Bs)"} hint="Indica el costo si vas a registrar existencias.">
             <input
               name="unit_cost_base"
               type="number"
               min="0"
               step="0.0001"
-              required
+              required={mode === "existente"}
               placeholder="0,00"
             />
           </Field>
