@@ -26,12 +26,10 @@ function Field({
 }
 
 export default function RegistroMercaderia({
-  codigoSugerido = null,
   productos,
   ubicaciones,
   precios,
 }: {
-  codigoSugerido?: string | null;
   productos: Producto[];
   ubicaciones: Ubicacion[];
   precios: PrecioIngreso[];
@@ -144,19 +142,11 @@ export default function RegistroMercaderia({
                 placeholder="Ej. Bomba periférica 1 HP"
               />
             </Field>
-            <Field
-              label="Código del producto *"
-              hint={
-                codigoSugerido
-                  ? "Se sugirió un código a partir del mayor registrado. Puedes cambiarlo."
-                  : "Aún no hay códigos numéricos: ingresa el primero."
-              }
-            >
+            <Field label="Código del producto (opcional)">
               <input
                 name="commercial_code"
-                required
-                defaultValue={codigoSugerido ?? ""}
-                placeholder="Ingresa el código"
+                maxLength={150}
+                placeholder="Ingresa el código si lo tienes"
               />
             </Field>
             <Field label="Familia de productos *">

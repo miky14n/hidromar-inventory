@@ -17,7 +17,8 @@ export async function registrarIngresoCasoUso(usuario: string, datos: DatosIngre
   if (!["nuevo", "existente"].includes(modo) || !numero.test(cantidad) || Number(cantidad) <= 0 || !numero.test(costo)) return { ok: false, mensaje: "Indica una cantidad positiva y un costo válido, con hasta cuatro decimales." };
   if (["warehouse_price", "public_price", "wholesale_price"].some((campo) => valor(campo) && !numero.test(valor(campo)))) return { ok: false, mensaje: "Indica precios válidos." };
   if (!/^\d+$/.test(valor("location_id"))) return { ok: false, mensaje: "Selecciona una ubicación existente." };
-  if (modo === "nuevo" && ["name", "commercial_code", "family", "product_group", "subgroup", "base_unit"].some((c) => !valor(c) || valor(c).length > 150)) return { ok: false, mensaje: "Completa el producto, código, familia, grupo, subgrupo y unidad base." };
+  if (modo === "nuevo" && ["name", "family", "product_group", "subgroup", "base_unit"].some((c) => !valor(c) || valor(c).length > 150)) return { ok: false, mensaje: "Completa el producto, familia, grupo, subgrupo y unidad base." };
+  if (modo === "nuevo" && valor("commercial_code").length > 150) return { ok: false, mensaje: "El código del producto admite hasta 150 caracteres." };
   if (modo === "existente" && !/^\d+$/.test(valor("product_id"))) return { ok: false, mensaje: "Selecciona un producto." };
   if (modo === "existente" && valor("base_unit").length > 150) return { ok: false, mensaje: "Indica una unidad de medida válida." };
   try { return await repo.transaccion(async (tx) => {
