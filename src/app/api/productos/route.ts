@@ -1,6 +1,11 @@
-import { api } from "@/app/api/_lib/http";
+import { api, leerFormulario } from "@/app/api/_lib/http";
+import { editarFicha } from "./operaciones";
 import { getDb } from "@/app/api/_lib/db";
 import { tienePermiso } from "@/app/api/_lib/permisos";
+
+export async function PATCH(request: Request) {
+  return api("productos:gestionar", request, async () => editarFicha(await leerFormulario(request)));
+}
 export async function GET(request: Request) {
   return api("productos:ver", request, async (a) => {
     const params = new URL(request.url).searchParams;
@@ -13,10 +18,12 @@ export async function GET(request: Request) {
     const filas = await sql`
       WITH filtrados AS (
         SELECT p.id, p.name, p.commercial_code, p.active, p.brand, p.model_series, p.material, p.size_text,
-          g.name AS grupo, s.name AS subgrupo, u.name AS unidad, ps.power_hp, ps.voltage,
+          f.name AS familia, g.name AS grupo, s.name AS subgrupo, u.name AS unidad, ps.power_hp, ps.voltage,
+          ps.phases, ps.inlet_size_text, ps.outlet_size_text,
           EXISTS (SELECT 1 FROM initial_inventory_row ir WHERE ir.product_id=p.id AND ir.status='pending') AS revision
         FROM product p LEFT JOIN subgroup s ON s.id=p.subgroup_id
         LEFT JOIN product_group g ON g.id=s.product_group_id LEFT JOIN unit u ON u.id=p.base_unit_id
+        LEFT JOIN family f ON f.id=g.family_id
         LEFT JOIN pump_specification ps ON ps.product_id=p.id
         WHERE (${busqueda} = '' OR concat_ws(' ', p.name, p.commercial_code, p.brand, p.model_series, p.material, p.size_text, g.name, s.name, ps.power_hp::text, ps.voltage) ILIKE '%' || ${busqueda} || '%')
           AND (${grupo} = '' OR g.name ILIKE '%' || ${grupo} || '%')
@@ -33,9 +40,10 @@ export async function GET(request: Request) {
         COALESCE((SELECT json_agg(json_build_object(
           'id', p.id::text, 'codigo', COALESCE(p.commercial_code, ''), 'nombre', p.name,
           'detalle', concat_ws(' · ', p.brand, p.model_series, p.material, p.size_text),
-          'grupo', COALESCE(p.grupo, ''), 'subgrupo', COALESCE(p.subgrupo, ''), 'unidad', COALESCE(p.unidad, ''),
+          'familia', COALESCE(p.familia, ''), 'grupo', COALESCE(p.grupo, ''), 'subgrupo', COALESCE(p.subgrupo, ''), 'unidad', COALESCE(p.unidad, ''),
           'marca', p.brand, 'modelo', p.model_series, 'material', p.material, 'medida', p.size_text,
           'potencia', p.power_hp::text, 'voltaje', p.voltage, 'activo', p.active, 'revision', p.revision,
+          'fases', p.phases, 'entrada', p.inlet_size_text, 'salida', p.outlet_size_text,
           'precioPublico', (SELECT pp.amount_per_base_unit::text FROM product_price pp JOIN price_type pt ON pt.id=pp.price_type_id WHERE pp.product_id=p.id AND pt.code='public' AND pp.currency='BOB' AND pp.valid_from<=now() AND (pp.valid_to IS NULL OR pp.valid_to>now()) ORDER BY pp.valid_from DESC LIMIT 1),
           'precioMayorista', CASE WHEN ${costos} THEN (SELECT pp.amount_per_base_unit::text FROM product_price pp JOIN price_type pt ON pt.id=pp.price_type_id WHERE pp.product_id=p.id AND pt.code='wholesale' AND pp.currency='BOB' AND pp.valid_from<=now() AND (pp.valid_to IS NULL OR pp.valid_to>now()) ORDER BY pp.valid_from DESC LIMIT 1) END,
           'costo', CASE WHEN ${costos} THEN (SELECT pc.amount_per_base_unit::text FROM product_cost pc WHERE pc.product_id=p.id AND pc.currency='BOB' ORDER BY pc.effective_at DESC, pc.id DESC LIMIT 1) END,

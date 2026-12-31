@@ -2,12 +2,67 @@
 
 import { useEffect, useState } from "react";
 import { useDatos } from "@/lib/api/useDatos";
-import type { DatosProductos } from "@/lib/tipos/respuestas";
+import type { DatosProductos, ProductoCatalogo } from "@/lib/tipos/respuestas";
+import { enviar, type Resultado } from "@/lib/api/cliente";
 import type { Permiso } from "@/lib/tipos/permisos";
 import FormularioPrecios from "@/components/FormularioPrecios";
 
 const control = "min-h-11 w-full rounded-xl border border-[#cbdbe9] bg-white px-3 text-sm text-[#172e4c] outline-none focus:border-hidro-azul focus:ring-2 focus:ring-[#0759bd33]";
 const moneda = (valor: string | null) => valor === null ? "Pendiente" : `Bs ${new Intl.NumberFormat("es-BO", { minimumFractionDigits: 2, maximumFractionDigits: 4 }).format(Number(valor))}`;
+
+const camposEdicion = [
+  ["nombre", "Nombre"], ["codigo", "Código"], ["marca", "Marca"], ["modelo", "Modelo / serie"],
+  ["material", "Material"], ["medida", "Medida o tamaño"], ["familia", "Familia"], ["grupo", "Grupo"],
+  ["subgrupo", "Subgrupo"], ["unidad", "Unidad de inventario"], ["potencia", "Potencia (HP)"],
+  ["voltaje", "Voltaje"], ["fases", "Fases"], ["entrada", "Medida de entrada"], ["salida", "Medida de salida"],
+] as const;
+
+function EditarFicha({ producto }: { producto: ProductoCatalogo }) {
+  const [filas, setFilas] = useState(() => producto.caracteristicas.map((item, id) => ({ ...item, id })));
+  const [resultado, setResultado] = useState<Resultado>();
+  const [guardando, setGuardando] = useState(false);
+
+  async function guardar(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (guardando) return;
+    const datos = new FormData(event.currentTarget);
+    setGuardando(true);
+    setResultado(await enviar("/api/productos", "PATCH", datos));
+    setGuardando(false);
+  }
+
+  return (
+    <details className="mb-4 rounded-xl border border-[#dce6f0] bg-white p-4">
+      <summary className="cursor-pointer py-2 font-bold text-hidro-texto">Editar ficha del producto</summary>
+      <form onSubmit={guardar} className="mt-4 space-y-4">
+        <input type="hidden" name="producto_id" value={producto.id} />
+        <fieldset disabled={guardando} className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {camposEdicion.map(([campo, etiqueta]) => (
+            <label key={campo} className="flex min-w-0 flex-col gap-1 text-sm font-semibold">
+              {etiqueta}
+              <input className={control} name={campo} defaultValue={producto[campo] ?? ""} required={campo === "nombre"}
+                maxLength={150} inputMode={campo === "potencia" ? "decimal" : undefined} />
+            </label>
+          ))}
+        </fieldset>
+        <fieldset disabled={guardando} className="space-y-2">
+          <legend className="font-semibold">Características adicionales</legend>
+          {filas.map((fila) => (
+            <div key={fila.id} className="grid gap-2 sm:grid-cols-[1fr_1fr_auto]">
+              <input className={control} name="caracteristica_nombre" aria-label="Nombre de característica" defaultValue={fila.nombre} maxLength={150} />
+              <input className={control} name="caracteristica_valor" aria-label="Valor de característica" defaultValue={fila.valor} maxLength={500} />
+              <button type="button" className="min-h-11 px-2 text-sm text-red-800" onClick={() => setFilas((actuales) => actuales.filter((item) => item.id !== fila.id))}>Quitar</button>
+            </div>
+          ))}
+          <button type="button" disabled={filas.length >= 100} className="min-h-11 text-sm font-semibold text-hidro-azul"
+            onClick={() => setFilas((actuales) => [...actuales, { id: (actuales.at(-1)?.id ?? -1) + 1, nombre: "", valor: "" }])}>Agregar característica</button>
+        </fieldset>
+        <button className="min-h-11 rounded-xl bg-hidro-azul px-4 font-semibold text-white disabled:opacity-50" disabled={guardando}>{guardando ? "Guardando…" : "Guardar ficha"}</button>
+        {resultado && <p role="status" className={resultado.ok ? "text-sm text-green-800" : "text-sm text-red-800"}>{resultado.mensaje}</p>}
+      </form>
+    </details>
+  );
+}
 
 export default function CatalogoProductos({ permisos }: { permisos: Permiso[] }) {
   const [busqueda, setBusqueda] = useState("");
@@ -76,7 +131,7 @@ export default function CatalogoProductos({ permisos }: { permisos: Permiso[] })
                     <div><h4 className="font-bold text-[#172e4c]">Existencias por ubicación</h4>{!producto.unidad && <p className="mt-2 text-sm text-amber-800">Unidad pendiente de confirmar. Las cantidades requieren revisión.</p>}{producto.saldos.length ? <ul className="mt-2 space-y-2 text-sm text-[#526b85]">{producto.saldos.map((saldo) => <li key={saldo.ubicacion} className="flex justify-between gap-2"><span>{saldo.ubicacion}</span><strong className="whitespace-nowrap text-[#172e4c]">{Number(saldo.cantidad).toLocaleString("es-BO")} {producto.unidad || "(unidad pendiente)"}</strong></li>)}</ul> : <p className="mt-2 text-sm text-[#526b85]">Sin movimientos registrados.</p>}</div>
                     <div><h4 className="font-bold text-[#172e4c]">Información comercial</h4><dl className="mt-2 space-y-2 text-sm text-[#526b85]"><div><dt className="inline">Precio público: </dt><dd className="inline font-semibold text-[#172e4c]">{moneda(producto.precioPublico)}</dd></div>{permisos.includes("costos:ver") && <><div><dt className="inline">Precio mayorista: </dt><dd className="inline font-semibold text-[#172e4c]">{moneda(producto.precioMayorista)}</dd></div><div><dt className="inline">Último costo: </dt><dd className="inline font-semibold text-[#172e4c]">{moneda(producto.costo)}</dd></div><div><dt className="inline">Margen sobre precio público: </dt><dd className="inline font-semibold text-[#172e4c]">{producto.costo !== null && producto.precioPublico !== null && Number(producto.precioPublico) > 0 ? `${new Intl.NumberFormat("es-BO", { maximumFractionDigits: 2 }).format((Number(producto.precioPublico) - Number(producto.costo)) / Number(producto.precioPublico) * 100)} %` : "No disponible"}</dd></div></>}</dl></div>
                   </div>
-                  {permisos.includes("productos:gestionar") && producto.activo && <div className="mt-5"><FormularioPrecios productos={[producto]} /></div>}
+                  {permisos.includes("productos:gestionar") && <div className="mt-5"><EditarFicha producto={producto} />{producto.activo && <FormularioPrecios productos={[producto]} />}</div>}
                 </div>
               </details>
             ))}
