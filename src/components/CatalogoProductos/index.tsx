@@ -17,7 +17,50 @@ const camposEdicion = [
   ["voltaje", "Voltaje"], ["fases", "Fases"], ["entrada", "Medida de entrada"], ["salida", "Medida de salida"],
 ] as const;
 
-function EditarFicha({ producto }: { producto: ProductoCatalogo }) {
+function AjustarExistencias({ producto, ubicaciones }: { producto: ProductoCatalogo; ubicaciones: DatosProductos["ubicacionesAjuste"] }) {
+  const [estado, setEstado] = useState<Resultado>();
+  const [guardando, setGuardando] = useState(false);
+
+  async function ajustar(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (guardando) return;
+    const boton = (event.nativeEvent as SubmitEvent).submitter;
+    if (!(boton instanceof HTMLButtonElement)) return;
+    const datos = new FormData(event.currentTarget, boton);
+    setGuardando(true);
+    setEstado(await enviar("/api/productos", "POST", datos));
+    setGuardando(false);
+  }
+
+  if (!producto.unidad) return <p className="text-sm text-amber-800">Guarda la unidad de inventario en la ficha para habilitar el ajuste de existencias.</p>;
+  if (!ubicaciones.length) return <p className="text-sm text-amber-800">No hay tiendas o almacenes activos para ajustar existencias.</p>;
+  return (
+    <form onSubmit={ajustar} className="space-y-3" aria-label="Ajustar existencias">
+      <input type="hidden" name="producto_id" value={producto.id} />
+      <fieldset disabled={guardando} className="grid items-end gap-3 sm:grid-cols-[1fr_1fr_auto]">
+        <label className="flex min-w-0 flex-col gap-1 text-sm font-semibold">
+          Tienda o almacén
+          <select className={control} name="ubicacion_id" defaultValue="" required>
+            <option value="" disabled>Selecciona una ubicación</option>
+            {ubicaciones.map((ubicacion) => <option key={ubicacion.id} value={ubicacion.id}>{ubicacion.nombre}</option>)}
+          </select>
+        </label>
+        <label className="flex min-w-0 flex-col gap-1 text-sm font-semibold">
+          Cantidad ({producto.unidad})
+          <input className={control} name="cantidad" type="number" min="0.0001" step="0.0001" defaultValue="1" required />
+        </label>
+        <div className="flex gap-2">
+          <button type="submit" name="sentido" value="sumar" aria-label="Sumar existencias" className="min-h-11 min-w-11 rounded-xl bg-hidro-azul px-3 text-xl font-bold text-white disabled:opacity-50">+</button>
+          <button type="submit" name="sentido" value="restar" aria-label="Restar existencias" className="min-h-11 min-w-11 rounded-xl border border-[#cbdbe9] px-3 text-xl font-bold text-[#172e4c] disabled:opacity-50">−</button>
+        </div>
+      </fieldset>
+      {guardando && <p role="status" className="text-sm">Guardando ajuste…</p>}
+      {!guardando && estado && <p role="status" className={estado.ok ? "text-sm text-green-800" : "text-sm text-red-800"}>{estado.mensaje}</p>}
+    </form>
+  );
+}
+
+function EditarFicha({ producto, ubicaciones }: { producto: ProductoCatalogo; ubicaciones?: DatosProductos["ubicacionesAjuste"] }) {
   const [filas, setFilas] = useState(() => producto.caracteristicas.map((item, id) => ({ ...item, id })));
   const [resultado, setResultado] = useState<Resultado>();
   const [guardando, setGuardando] = useState(false);
@@ -60,6 +103,12 @@ function EditarFicha({ producto }: { producto: ProductoCatalogo }) {
         <button className="min-h-11 rounded-xl bg-hidro-azul px-4 font-semibold text-white disabled:opacity-50" disabled={guardando}>{guardando ? "Guardando…" : "Guardar ficha"}</button>
         {resultado && <p role="status" className={resultado.ok ? "text-sm text-green-800" : "text-sm text-red-800"}>{resultado.mensaje}</p>}
       </form>
+      {producto.activo && ubicaciones && (
+        <div className="mt-5 space-y-3 border-t border-[#dce6f0] pt-4">
+          <h4 className="font-bold text-hidro-texto">Ajustar existencias</h4>
+          <AjustarExistencias producto={producto} ubicaciones={ubicaciones} />
+        </div>
+      )}
     </details>
   );
 }
@@ -131,7 +180,7 @@ export default function CatalogoProductos({ permisos }: { permisos: Permiso[] })
                     <div><h4 className="font-bold text-[#172e4c]">Existencias por ubicación</h4>{!producto.unidad && <p className="mt-2 text-sm text-amber-800">Unidad pendiente de confirmar. Las cantidades requieren revisión.</p>}{producto.saldos.length ? <ul className="mt-2 space-y-2 text-sm text-[#526b85]">{producto.saldos.map((saldo) => <li key={saldo.ubicacion} className="flex justify-between gap-2"><span>{saldo.ubicacion}</span><strong className="whitespace-nowrap text-[#172e4c]">{Number(saldo.cantidad).toLocaleString("es-BO")} {producto.unidad || "(unidad pendiente)"}</strong></li>)}</ul> : <p className="mt-2 text-sm text-[#526b85]">Sin movimientos registrados.</p>}</div>
                     <div><h4 className="font-bold text-[#172e4c]">Información comercial</h4><dl className="mt-2 space-y-2 text-sm text-[#526b85]"><div><dt className="inline">Precio público: </dt><dd className="inline font-semibold text-[#172e4c]">{moneda(producto.precioPublico)}</dd></div>{permisos.includes("costos:ver") && <><div><dt className="inline">Precio mayorista: </dt><dd className="inline font-semibold text-[#172e4c]">{moneda(producto.precioMayorista)}</dd></div><div><dt className="inline">Último costo: </dt><dd className="inline font-semibold text-[#172e4c]">{moneda(producto.costo)}</dd></div><div><dt className="inline">Margen sobre precio público: </dt><dd className="inline font-semibold text-[#172e4c]">{producto.costo !== null && producto.precioPublico !== null && Number(producto.precioPublico) > 0 ? `${new Intl.NumberFormat("es-BO", { maximumFractionDigits: 2 }).format((Number(producto.precioPublico) - Number(producto.costo)) / Number(producto.precioPublico) * 100)} %` : "No disponible"}</dd></div></>}</dl></div>
                   </div>
-                  {permisos.includes("productos:gestionar") && <div className="mt-5"><EditarFicha producto={producto} />{producto.activo && <FormularioPrecios productos={[producto]} />}</div>}
+                  {permisos.includes("productos:gestionar") && <div className="mt-5"><EditarFicha producto={producto} ubicaciones={permisos.includes("inventario:gestionar") ? datos.ubicacionesAjuste : undefined} />{producto.activo && <FormularioPrecios productos={[producto]} />}</div>}
                 </div>
               </details>
             ))}

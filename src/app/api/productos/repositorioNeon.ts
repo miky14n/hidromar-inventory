@@ -1,6 +1,48 @@
 import "server-only";
 import { getPool } from "@/app/api/_lib/db";
-import type { RepositorioFicha, RepositorioPrecios } from "./dominio";
+import type { RepositorioAjusteInventario, RepositorioFicha, RepositorioPrecios } from "./dominio";
+
+export const repositorioAjusteInventarioNeon: RepositorioAjusteInventario = {
+  async ajustar(usuario, producto, ubicacion, variacion) {
+    const pool = getPool();
+    let client;
+    try {
+      client = await pool.connect();
+      await client.query("BEGIN");
+      await client.query("SELECT pg_advisory_xact_lock(72134001)");
+      const { rows: [ficha] } = await client.query("SELECT active, base_unit_id FROM product WHERE id=$1 FOR UPDATE", [producto]);
+      const { rows: [destino] } = await client.query("SELECT id FROM location WHERE id=$1 AND active AND location_type IN ('store','warehouse') FOR SHARE", [ubicacion]);
+      const { rows: [stock] } = await client.query(
+        `SELECT $3::numeric >= 0 OR COALESCE(sum(m.quantity_base),0) + $3::numeric >= 0 AS suficiente
+         FROM inventory_movement m JOIN operation o ON o.id=m.operation_id
+         WHERE m.product_id=$1 AND m.location_id=$2
+           AND (o.status='confirmed' OR (o.operation_type='transfer' AND o.status='pending' AND m.quantity_base<0))`,
+        [producto, ubicacion, variacion],
+      );
+      const error = !ficha?.active ? "producto" : !ficha.base_unit_id ? "unidad" : !destino ? "ubicacion" : !stock.suficiente ? "saldo" : null;
+      if (error) {
+        await client.query("ROLLBACK");
+        return error;
+      }
+      await client.query(
+        `WITH ajuste AS (
+           INSERT INTO operation(operation_type,created_by,status) VALUES('inventory_adjustment',$1,'confirmed') RETURNING id
+         )
+         INSERT INTO inventory_movement(operation_id,product_id,location_id,quantity_base)
+         SELECT id,$2,$3,$4 FROM ajuste`,
+        [usuario, producto, ubicacion, variacion],
+      );
+      await client.query("COMMIT");
+      return "guardado";
+    } catch (error) {
+      if (client) await client.query("ROLLBACK");
+      throw error;
+    } finally {
+      client?.release();
+      await pool.end();
+    }
+  },
+};
 export const repositorioPreciosNeon: RepositorioPrecios = {
   async actualizar(id, campos) {
     const pool = getPool(); let client;
