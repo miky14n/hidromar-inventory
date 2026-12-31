@@ -1,4 +1,25 @@
-import { camposFicha, type FichaProducto, type RepositorioFicha, type RepositorioPrecios, type TipoPrecioVenta } from "./dominio";
+import { camposFicha, type FichaProducto, type RepositorioAjusteInventario, type RepositorioFicha, type RepositorioPrecios, type TipoPrecioVenta } from "./dominio";
+
+export async function ajustarInventarioCasoUso(usuario: string, producto: string, ubicacion: string, cantidad: string, sentido: string, repo: RepositorioAjusteInventario) {
+  const idValido = (id: string) => /^[1-9]\d{0,18}$/.test(id) && BigInt(id) <= BigInt("9223372036854775807");
+  if (!idValido(producto) || !idValido(ubicacion)) return { ok: false, mensaje: "Selecciona un producto y una ubicación válidos." };
+  if (!/^(?:0|[1-9]\d{0,13})(?:\.\d{1,4})?$/.test(cantidad) || Number(cantidad) <= 0 || !["sumar", "restar"].includes(sentido)) {
+    return { ok: false, mensaje: "Indica una cantidad positiva con hasta cuatro decimales." };
+  }
+  try {
+    const resultado = await repo.ajustar(usuario, producto, ubicacion, sentido === "restar" ? `-${cantidad}` : cantidad);
+    const mensajes = {
+      guardado: "Existencias actualizadas.",
+      producto: "El producto no está activo o no existe.",
+      unidad: "Confirma la unidad de inventario en la ficha antes de ajustar cantidades.",
+      ubicacion: "La tienda o el almacén seleccionado no está disponible.",
+      saldo: "La cantidad a restar supera el saldo disponible en esa ubicación.",
+    };
+    return { ok: resultado === "guardado", mensaje: mensajes[resultado] };
+  } catch {
+    return { ok: false, mensaje: "No se pudo ajustar el inventario." };
+  }
+}
 export async function actualizarPreciosCasoUso(id: string, publico: string, mayorista: string, repo: RepositorioPrecios) {
   const campos: readonly (readonly [TipoPrecioVenta, string])[] = [["public", publico.trim()], ["wholesale", mayorista.trim()]];
   const formato = /^(?:0|[1-9]\d{0,13})(?:\.\d{1,4})?$/;

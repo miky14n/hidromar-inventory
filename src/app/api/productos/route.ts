@@ -1,10 +1,13 @@
 import { api, leerFormulario } from "@/app/api/_lib/http";
-import { editarFicha } from "./operaciones";
+import { ajustarInventario, editarFicha } from "./operaciones";
 import { getDb } from "@/app/api/_lib/db";
 import { tienePermiso } from "@/app/api/_lib/permisos";
 
 export async function PATCH(request: Request) {
   return api("productos:gestionar", request, async () => editarFicha(await leerFormulario(request)));
+}
+export async function POST(request: Request) {
+  return api("inventario:gestionar", request, async (acceso) => ajustarInventario(acceso, await leerFormulario(request)));
 }
 export async function GET(request: Request) {
   return api("productos:ver", request, async (a) => {
@@ -50,6 +53,9 @@ export async function GET(request: Request) {
           'saldos', (SELECT COALESCE(json_agg(json_build_object('ubicacion', x.ubicacion, 'cantidad', x.cantidad)), '[]'::json) FROM (SELECT l.name AS ubicacion, SUM(m.quantity_base)::text AS cantidad FROM (SELECT m.product_id, m.location_id, m.quantity_base FROM inventory_movement m JOIN operation o ON o.id=m.operation_id WHERE m.product_id=p.id AND (o.status='confirmed' OR (o.operation_type='transfer' AND o.status='pending' AND m.quantity_base<0)) UNION ALL SELECT product_id, location_id, quantity_base FROM initial_inventory_zero WHERE product_id=p.id) m JOIN location l ON l.id=m.location_id GROUP BY l.id, l.name ORDER BY l.name) x),
           'caracteristicas', (SELECT COALESCE(json_agg(json_build_object('nombre', pc.characteristic, 'valor', pc.value_text) ORDER BY pc.characteristic), '[]'::json) FROM product_characteristic pc WHERE pc.product_id=p.id)
         )) FROM pagina p), '[]'::json) AS productos`;
-    return { rol: a.rol, pagina, total: Number(filas[0].total), productos: filas[0].productos };
+    const ubicacionesAjuste = tienePermiso(a.rol, "inventario:gestionar")
+      ? await sql`SELECT id::text, name AS nombre FROM location WHERE active AND location_type IN ('store','warehouse') ORDER BY name,id`
+      : [];
+    return { rol: a.rol, pagina, total: Number(filas[0].total), productos: filas[0].productos, ubicacionesAjuste };
   });
 }
